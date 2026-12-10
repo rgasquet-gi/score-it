@@ -1,0 +1,29 @@
+slug: aventuriers-du-rail
+name: Les Aventuriers du Rail
+category: Famille
+description: Reliez les villes de vos billets de destination.
+tags: [famille, trains, stratégie]
+players: { min: 2, max: 5 }
+rounds:
+  label: Décompte final
+  max: 1
+player_inputs:
+  - { key: routes, label: Points des routes, type: int, min: 0, steps: [1, 5] }
+  - { key: tickets_done, label: Billets réalisés (somme), type: int, min: 0 }
+  - { key: tickets_failed, label: Billets ratés (somme), type: int, min: 0 }
+  - { key: longest, label: Plus long chemin (+10), type: bool }
+score: "routes + tickets_done - tickets_failed + 10 * longest"
+checks:
+  - rule: "count_of(longest) <= players"
+    message: Cochez le plus long chemin pour le ou les joueurs concernés.
+examples:
+  - name: Les billets font la différence
+    players: [Léa, Hugo]
+    rounds:
+      - players:
+          Léa: { routes: 60, tickets_done: 30, tickets_failed: 8, longest: true }
+          Hugo: { routes: 75, tickets_done: 12, tickets_failed: 0 }
+    expect:
+      totals: { Léa: 92, Hugo: 87 }
+      winners: [Léa]
+      finished: true
