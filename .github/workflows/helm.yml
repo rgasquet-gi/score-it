@@ -1,0 +1,66 @@
+# Lints the Helm chart and validates what it renders for each target platform.
+name: Helm
+
+on:
+  pull_request:
+    paths: ["charts/**", ".github/workflows/helm.yml"]
+  push:
+    branches: [main]
+    paths: ["charts/**", ".github/workflows/helm.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: helm-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+      - name: Install kubeconform
+        run: |
+          curl -sSfL https://github.com/yannh/kubeconform/releases/latest/download/kubeconform-linux-amd64.tar.gz \
+            | tar -xz -C /usr/local/bin kubeconform
+
+      - name: Lint
+        run: helm lint charts/score-it --strict
+
+      - name: Render and validate for each platform
+        run: |
+          set -euo pipefail
+          chart=charts/score-it
+          schemas=(-schema-location default
+                   -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json')
+          render() { helm template score-it "$chart" --namespace score-it "$@"; }
+          echo "::group::Kubernetes"
+          render --set ingress.enabled=true --set ingress.className=nginx \
+            | kubeconform -strict -summary -kubernetes-version 1.30.0 "${schemas[@]}"
+          echo "::endgroup::"
+          echo "::group::K3s"
+          render -f "$chart/ci/default-values.yaml" \
+            | kubeconform -strict -summary -kubernetes-version 1.31.0 "${schemas[@]}"
+          echo "::endgroup::"
+          echo "::group::RKE2"
+          render --set ingress.enabled=true --set ingress.className=nginx --set networkPolicy.ingressNamespaceSelector.kubernetes\\.io/metadata\\.name=kube-system \
+            | kubeconform -strict -summary -kubernetes-version 1.31.0 "${schemas[@]}"
+          echo "::endgroup::"
+          echo "::group::OpenShift"
+          render --set openshift=true --set route.enabled=true --set route.host=scores.apps.example.org > openshift.yaml
+          kubeconform -strict -summary -kubernetes-version 1.30.0 "${schemas[@]}" openshift.yaml
+          # restricted-v2 assigns the user and group: the chart must not set them.
+          if grep -E 'runAsUser|runAsGroup|fsGroup' openshift.yaml; then
+            echo "OpenShift render must not set runAsUser, runAsGroup or fsGroup"; exit 1
+          fi
+          echo "::endgroup::"
+
+      - name: External database variant
+        run: |
+          helm template score-it charts/score-it --set postgresql.enabled=false \
+            --set externalDatabase.host=db --set externalDatabase.password=x \
+            | kubeconform -strict -summary
