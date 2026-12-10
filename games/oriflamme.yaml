@@ -1,0 +1,21 @@
+slug: oriflamme
+name: Oriflamme
+category: Cartes
+description: Complots et assassinats — la famille la plus riche monte sur le trône.
+tags: [cartes, bluff, stratégie]
+players: { min: 3, max: 5 }
+rounds:
+  label: Décompte final
+  max: 1
+player_inputs:
+  - { key: points, label: Points d'influence, type: int, min: 0, steps: [1, 5] }
+score: "points"
+examples:
+  - name: Fin de partie
+    players: [Léa, Hugo, Inès]
+    rounds:
+      - players: { Léa: { points: 14 }, Hugo: { points: 11 }, Inès: { points: 14 } }
+    expect:
+      totals: { Léa: 14, Hugo: 11, Inès: 14 }
+      winners: [Léa, Inès]
+      finished: true
