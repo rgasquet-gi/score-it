@@ -1,0 +1,30 @@
+slug: fiesta-de-los-muertos
+name: Fiesta de los Muertos
+category: Coopératif
+description: Faites deviner les personnages célèbres de l'au-delà en chaîne de mots.
+tags: [coopératif, ambiance, mots]
+players: { min: 4, max: 8 }
+mode: cooperative
+rounds:
+  label: Partie
+  max: 1
+round_inputs:
+  - { key: appeased, label: Esprits apaisés (crânes fermés), type: int, min: 0, max: 8 }
+score: "appeased"
+outcome: "appeased >= players"
+help: Plus vous apaisez d'esprits, plus la fête est réussie ; tous les apaiser est le défi ultime.
+examples:
+  - name: Tous les esprits apaisés
+    players: [Léa, Hugo, Inès, Tom]
+    rounds:
+      - round: { appeased: 4 }
+    expect:
+      outcome: true
+      winners: [Léa, Hugo, Inès, Tom]
+  - name: Fête presque réussie
+    players: [Léa, Hugo, Inès, Tom]
+    rounds:
+      - round: { appeased: 3 }
+    expect:
+      outcome: false
+      totals: { Léa: 3 }
