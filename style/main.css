@@ -346,6 +346,14 @@ input:focus, select:focus { border-color: var(--coral); outline: none; }
 .step.plus { background: var(--coral); color: #1f1a1c; }
 .step:active { transform: translateY(1px); }
 
+.field-number.inline { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.field-number.inline label { margin: 0; font-size: 0.9375rem; font-weight: 500; color: var(--ink); }
+.field-number.inline .stepper { display: grid; grid-template-columns: 48px 76px 48px; gap: 6px; }
+.field-number.inline .steps { display: contents; }
+.field-number.inline .step { order: 1; }
+.field-number.inline .number { order: 2; min-height: var(--tap); font-size: 1.25rem; padding: 0 4px; }
+.field-number.inline .step.plus { order: 3; }
+
 .toggle {
   display: flex; align-items: center; gap: 12px; width: 100%;
   min-height: var(--tap); padding: 6px 4px;
