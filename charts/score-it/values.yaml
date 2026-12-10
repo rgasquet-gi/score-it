@@ -99,8 +99,10 @@ networkPolicy:
   # Limits traffic: the app only reaches its database (and DNS, SMTP);
   # the database only accepts the app.
   enabled: true
-  # Namespaces allowed to reach the app (ingress controller / router).
-  # Empty: from anywhere in the cluster.
+  # Label selector of the namespaces allowed to reach the app (ingress
+  # controller / router). Empty: from anywhere in the cluster. Example:
+  #   matchLabels:
+  #     kubernetes.io/metadata.name: kube-system
   ingressNamespaceSelector: {}
   # Allow outgoing SMTP to send password reset e-mails.
   allowSmtpEgress: true
