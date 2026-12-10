@@ -1,0 +1,29 @@
+[workspace]
+resolver = "2"
+members = ["crates/core"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+license = "Apache-2.0"
+repository = "https://github.com/rgasquet-gi/score-it"
+homepage = "https://rgasquet-gi.github.io/score-it/"
+authors = ["The Score It Authors"]
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_norway = "0.9"
+thiserror = "2"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+
+# Profile used by cargo-leptos for the WebAssembly bundle: small download on mobile.
+[profile.wasm-release]
+inherits = "release"
+opt-level = "z"
+panic = "abort"
