@@ -1,0 +1,22 @@
+Score It {{ .Chart.AppVersion }} is installed.
+
+{{- if .Values.route.enabled }}
+Open:  oc get route {{ include "score-it.fullname" . }} -n {{ .Release.Namespace }}
+{{- else if .Values.ingress.enabled }}
+Open:  http{{ if .Values.ingress.tls.enabled }}s{{ end }}://{{ .Values.ingress.host }}
+{{- else }}
+Try it locally:
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "score-it.fullname" . }} 8080:{{ .Values.service.port }}
+  then open http://localhost:8080
+{{- end }}
+
+The first account you create is a regular player. To make it an administrator:
+  kubectl -n {{ .Release.Namespace }} exec statefulset/{{ include "score-it.dbName" . }} -- \
+    psql -U {{ .Values.postgresql.auth.username }} {{ .Values.postgresql.auth.database }} \
+    -c "UPDATE users SET is_admin = true WHERE email = 'you@example.org'"
+
+{{- if .Values.postgresql.enabled }}
+
+The bundled PostgreSQL suits small installations. Back it up regularly, or use
+an operator such as CloudNativePG with postgresql.enabled=false.
+{{- end }}
