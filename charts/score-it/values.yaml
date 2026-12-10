@@ -1,0 +1,144 @@
+# Score It Helm chart — default values.
+# Works unchanged on Kubernetes, K3s, RKE2 and OpenShift; see README.md.
+
+image:
+  repository: ghcr.io/rgasquet-gi/score-it
+  # Defaults to the chart's appVersion.
+  tag: ""
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+replicaCount: 1
+
+# Public address of the application (used in e-mails and for secure cookies).
+publicUrl: "http://score-it.local"
+
+# Set to true when a proxy / ingress controller sets X-Forwarded-For.
+trustProxy: true
+
+# auto: detected from the cluster API (route.openshift.io); true / false to force.
+# On OpenShift the pods get their user and group from the namespace range, so
+# the chart does not set runAsUser / fsGroup.
+openshift: auto
+
+extraEnv: []
+#  - name: RUST_LOG
+#    value: debug
+
+smtp:
+  # smtps://user:password@smtp.example.org — stored in a Secret.
+  url: ""
+  from: ""
+  # Use an existing Secret with the key "url" instead.
+  existingSecret: ""
+
+# Game files. The image ships the official catalog; extra or replacement
+# YAML files can be provided here (file name: content).
+games:
+  # true: only the files below are used; false: they are added to the catalog.
+  replaceCatalog: false
+  files: {}
+  #  azul.yaml: |
+  #    slug: azul
+  #    ...
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: false
+  # traefik (K3s), nginx (RKE2), or your controller's class.
+  className: ""
+  annotations: {}
+  host: score-it.local
+  tls:
+    enabled: false
+    # Existing TLS secret; with cert-manager, set the issuer annotation instead.
+    secretName: ""
+
+# OpenShift Route (instead of an Ingress).
+route:
+  enabled: false
+  host: ""
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    memory: 256Mi
+
+podSecurityContext: {}
+securityContext: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}
+podAnnotations: {}
+podLabels: {}
+
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}
+
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 75
+
+podDisruptionBudget:
+  enabled: false
+  minAvailable: 1
+
+networkPolicy:
+  # Limits traffic: the app only reaches its database (and DNS, SMTP);
+  # the database only accepts the app.
+  enabled: true
+  # Namespaces allowed to reach the app (ingress controller / router).
+  # Empty: from anywhere in the cluster.
+  ingressNamespaceSelector: {}
+  # Allow outgoing SMTP to send password reset e-mails.
+  allowSmtpEgress: true
+
+# Bundled PostgreSQL (single instance). For production, prefer a managed
+# database or an operator such as CloudNativePG, and set postgresql.enabled=false.
+postgresql:
+  enabled: true
+  image:
+    repository: docker.io/library/postgres
+    tag: "17"
+    pullPolicy: IfNotPresent
+  auth:
+    username: scoreit
+    database: scoreit
+    # Generated on install and kept on upgrade when empty.
+    password: ""
+    # Existing Secret with the key "password".
+    existingSecret: ""
+  persistence:
+    size: 2Gi
+    # "" uses the cluster default (local-path on K3s).
+    storageClass: ""
+    accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
+
+# External database, used when postgresql.enabled is false.
+externalDatabase:
+  host: ""
+  port: 5432
+  username: scoreit
+  database: scoreit
+  sslmode: require
+  # Existing Secret with the key "password".
+  existingSecret: ""
+  password: ""
