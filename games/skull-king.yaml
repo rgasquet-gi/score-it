@@ -1,0 +1,51 @@
+slug: skull-king
+name: Skull King
+category: Cartes
+description: Annoncez le nombre exact de plis que vous allez remporter.
+tags: [cartes, plis, annonces]
+players: { min: 2, max: 8 }
+rounds:
+  label: Manche
+  max: 10
+player_inputs:
+  - key: bid
+    label: Annonce
+    type: int
+    min: 0
+    max: 10
+  - key: tricks
+    label: Plis remportés
+    type: int
+    min: 0
+    max: 10
+  - key: bonus
+    label: Bonus
+    type: int
+    min: 0
+    default: 0
+    steps: [10]
+    help: Comptés seulement si l'annonce est réussie (14, pirates capturés...).
+score: >-
+  if(bid == 0,
+     if(tricks == 0, 10 * round + bonus, -10 * round),
+     if(tricks == bid, 20 * bid + bonus, -10 * abs(tricks - bid)))
+checks:
+  - rule: "sum_of(tricks) == round"
+    message: Le total des plis doit être égal au nombre de cartes distribuées (numéro de la manche).
+help: À la manche N, chaque joueur reçoit N cartes.
+examples:
+  - name: Annonces réussies, ratées et à zéro
+    players: [Léa, Hugo, Inès]
+    rounds:
+      - players:
+          Léa: { bid: 1, tricks: 1 }
+          Hugo: { bid: 0, tricks: 0 }
+          Inès: { bid: 0, tricks: 0 }
+      - players:
+          Léa: { bid: 2, tricks: 1 }
+          Hugo: { bid: 1, tricks: 1, bonus: 30 }
+          Inès: { bid: 0, tricks: 0 }
+    expect:
+      totals: { Léa: 10, Hugo: 60, Inès: 30 }
+      winners: [Hugo]
+      finished: false
