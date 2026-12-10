@@ -4,7 +4,7 @@
 use crate::api::{games, matches};
 use crate::components::icons::{icon, Icon};
 use crate::components::{ErrorBox, Loading, RequireUser};
-use crate::model::MatchStatus;
+use crate::model::{format_date, parse_date, MatchStatus};
 use leptos::prelude::*;
 use leptos_meta::Title;
 use leptos_router::hooks::use_query_map;
@@ -25,7 +25,7 @@ pub fn History() -> impl IntoView {
     let page = RwSignal::new(0u32);
     let list = Resource::new(
         move || (game.get(), from.get(), to.get(), with(), page.get()),
-        |(g, f, t, w, p)| matches::history(g, f.parse().ok(), t.parse().ok(), w, p),
+        |(g, f, t, w, p)| matches::history(g, parse_date(&f), parse_date(&t), w, p),
     );
     let catalog = Resource::new(|| (), |_| games::search_games(String::new(), false));
 
@@ -67,7 +67,7 @@ pub fn History() -> impl IntoView {
                                             <strong>{m.game_name}
                                                 {(m.status == MatchStatus::Playing).then_some(view! { <span class="badge-lead">"en cours"</span> })}
                                             </strong>
-                                            <small>{m.started_at.format("%d/%m/%Y").to_string()} " · " {m.players.join(", ")}</small>
+                                            <small>{format_date(m.started_at.date())} " · " {m.players.join(", ")}</small>
                                             {(!m.winners.is_empty()).then(|| view! { <small>"Gagnant : " {m.winners.join(", ")}</small> })}
                                         </a>
                                         {m.my_rank.map(|r| view! { <span class="rank" aria-label="Mon rang">{r}</span> })}
