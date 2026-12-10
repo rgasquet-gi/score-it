@@ -39,9 +39,43 @@ fn secret(name: &str) -> Result<Option<String>, String> {
     Ok(var(name))
 }
 
+/// Percent-encodes a URL component (user name, password, database name).
+fn encode(s: &str) -> String {
+    s.bytes()
+        .map(|b| match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'.' | b'_' | b'~' => {
+                (b as char).to_string()
+            }
+            _ => format!("%{b:02X}"),
+        })
+        .collect()
+}
+
+/// Builds the connection URL from DB_HOST, DB_PORT, DB_USER, DB_PASSWORD
+/// (or DB_PASSWORD_FILE), DB_NAME and DB_SSLMODE, so that the password can
+/// live alone in a secret.
+fn database_url_from_parts() -> Result<String, String> {
+    let host = var("DB_HOST").ok_or("DATABASE_URL or DB_HOST is required")?;
+    let port = var("DB_PORT").unwrap_or_else(|| "5432".into());
+    let user = var("DB_USER").unwrap_or_else(|| "scoreit".into());
+    let name = var("DB_NAME").unwrap_or_else(|| "scoreit".into());
+    let password = secret("DB_PASSWORD")?.ok_or("DB_PASSWORD or DB_PASSWORD_FILE is required")?;
+    let sslmode = var("DB_SSLMODE").unwrap_or_else(|| "prefer".into());
+    Ok(format!(
+        "postgres://{}:{}@{host}:{port}/{}?sslmode={}",
+        encode(&user),
+        encode(&password),
+        encode(&name),
+        encode(&sslmode)
+    ))
+}
+
 impl Config {
     pub fn from_env() -> Result<Config, String> {
-        let database_url = secret("DATABASE_URL")?.ok_or("DATABASE_URL is required")?;
+        let database_url = match secret("DATABASE_URL")? {
+            Some(url) => url,
+            None => database_url_from_parts()?,
+        };
         let public_url = var("PUBLIC_URL")
             .unwrap_or_else(|| "http://localhost:3000".into())
             .trim_end_matches('/')
@@ -80,5 +114,16 @@ impl Config {
             trust_proxy: self.trust_proxy,
             smtp: self.smtp.clone(),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::encode;
+
+    #[test]
+    fn encodes_url_components() {
+        assert_eq!(encode("p@ss:w/rd?#"), "p%40ss%3Aw%2Frd%3F%23");
+        assert_eq!(encode("plain-Name_1.~"), "plain-Name_1.~");
     }
 }
