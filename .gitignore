@@ -1,0 +1,23 @@
+# Rust
+/target/
+**/*.rs.bk
+
+# Leptos / build output
+/site/
+/pkg/
+
+# Environment
+.env
+*.local
+
+# Docs
+/docs/book/
+
+# Helm
+/charts/*/charts/
+*.tgz
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
