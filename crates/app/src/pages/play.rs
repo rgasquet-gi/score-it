@@ -427,8 +427,10 @@ where
                 .collect();
             buttons.extend(steps.iter().map(|s| (*s, format!("+{}", format_score(*s)))));
             let integer = input.kind == InputKind::Int;
+            let inline = steps.len() == 1;
             view! {
-                <div class="field-number">
+                // A single step fits on one line: label, −, value, +.
+                <div class="field-number" class:inline=inline>
                     <label for=id.clone()>{label.clone()}</label>
                     <div class="stepper">
                         <input id=id.clone() class="number" type="text"
