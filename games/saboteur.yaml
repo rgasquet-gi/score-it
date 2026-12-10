@@ -1,0 +1,23 @@
+slug: saboteur
+name: Saboteur
+category: Rôles cachés
+description: Chercheurs d'or contre saboteurs, en trois manches.
+tags: [rôles cachés, cartes, ambiance]
+players: { min: 3, max: 10 }
+rounds:
+  label: Manche
+  max: 3
+player_inputs:
+  - { key: gold, label: Pépites gagnées, type: int, min: 0, max: 10 }
+score: "gold"
+examples:
+  - name: Trois manches
+    players: [Léa, Hugo, Inès]
+    rounds:
+      - players: { Léa: { gold: 3 }, Hugo: { gold: 2 }, Inès: { gold: 0 } }
+      - players: { Léa: { gold: 0 }, Hugo: { gold: 0 }, Inès: { gold: 4 } }
+      - players: { Léa: { gold: 2 }, Hugo: { gold: 3 }, Inès: { gold: 1 } }
+    expect:
+      totals: { Léa: 5, Hugo: 5, Inès: 5 }
+      winners: [Léa, Hugo, Inès]
+      finished: true
