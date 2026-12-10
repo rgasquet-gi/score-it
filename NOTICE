@@ -1,0 +1,13 @@
+Score It
+Copyright 2026 The Score It Authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The contents of the branding/ directory (the "Score It" name, logo, icons
+and other brand assets) are NOT licensed under the Apache License 2.0. They
+are all rights reserved and may be used only by the official Score It
+project. See branding/LICENSE.
+
+This product bundles the Poppins font family (public/fonts/ directory), Copyright
+2020 The Poppins Project Authors, licensed under the SIL Open Font License,
+Version 1.1 (see public/fonts/OFL.txt).
