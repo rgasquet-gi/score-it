@@ -1,0 +1,28 @@
+slug: papayoo
+name: Papayoo
+category: Cartes
+description: Évitez les Payoos et surtout le Papayoo, qui vaut 40 points.
+tags: [cartes, plis, famille]
+players: { min: 3, max: 8 }
+winner: lowest
+rounds:
+  label: Manche
+  end_when: "round >= players"
+player_inputs:
+  - { key: points, label: Points pris, type: int, min: 0, max: 250, steps: [1, 5, 10] }
+score: "points"
+checks:
+  - rule: "sum_of(points) == 250"
+    message: Les points d'une manche font 250 au total (Payoos + Papayoo).
+help: On joue autant de manches que de joueurs.
+examples:
+  - name: Trois manches à trois joueurs
+    players: [Léa, Hugo, Inès]
+    rounds:
+      - players: { Léa: { points: 40 }, Hugo: { points: 150 }, Inès: { points: 60 } }
+      - players: { Léa: { points: 100 }, Hugo: { points: 50 }, Inès: { points: 100 } }
+      - players: { Léa: { points: 20 }, Hugo: { points: 30 }, Inès: { points: 200 } }
+    expect:
+      totals: { Léa: 160, Hugo: 230, Inès: 360 }
+      winners: [Léa]
+      finished: true
