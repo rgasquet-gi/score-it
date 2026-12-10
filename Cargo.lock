@@ -73,6 +73,7 @@ dependencies = [
  "axum",
  "base64 0.22.1",
  "chrono",
+ "js-sys",
  "leptos",
  "leptos_axum",
  "leptos_meta",
@@ -88,7 +89,7 @@ dependencies = [
  "tokio",
  "tracing",
  "uuid",
- "wasm-bindgen-futures",
+ "wasm-bindgen",
  "web-sys",
 ]
 
@@ -369,8 +370,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5431821880927e54cba8ee9780c01a498b96e7ae3e8fc9916bdd85c073c1e8cb"
 dependencies = [
  "iana-time-zone",
+ "js-sys",
  "num-traits",
  "serde",
+ "wasm-bindgen",
  "windows-link",
 ]
 

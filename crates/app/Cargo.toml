@@ -33,12 +33,13 @@ base64 = { version = "0.22", optional = true }
 lettre = { version = "0.11", default-features = false, features = ["builder", "smtp-transport", "tokio1", "tokio1-rustls-tls", "hostname"], optional = true }
 
 # Browser side only (feature "hydrate").
-web-sys = { version = "0.3", features = ["Navigator", "ShareData", "Window", "Clipboard"], optional = true }
-wasm-bindgen-futures = { version = "0.4", optional = true }
+web-sys = { version = "0.3", features = ["Navigator", "Window"], optional = true }
+js-sys = { version = "0.3", optional = true }
+wasm-bindgen = { workspace = true, optional = true }
 
 [features]
 default = []
-hydrate = ["leptos/hydrate", "dep:web-sys", "dep:wasm-bindgen-futures"]
+hydrate = ["leptos/hydrate", "dep:web-sys", "dep:js-sys", "dep:wasm-bindgen"]
 ssr = [
   "leptos/ssr",
   "leptos_meta/ssr",
