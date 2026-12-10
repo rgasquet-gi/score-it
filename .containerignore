@@ -1,0 +1,6 @@
+target/
+.git/
+docs/book/
+charts/*/charts/
+*.tgz
+.env
