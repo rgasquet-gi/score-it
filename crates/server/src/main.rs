@@ -1,0 +1,149 @@
+// SPDX-License-Identifier: Apache-2.0
+//! Score It server: serves the web application and its API.
+
+mod catalog;
+mod config;
+
+use app::backend::AppState;
+use app::{shell, App};
+use axum::routing::get;
+use axum::Router;
+use leptos::prelude::*;
+use leptos_axum::{generate_route_list, LeptosRoutes};
+use std::net::SocketAddr;
+use std::sync::Arc;
+use tower_http::compression::CompressionLayer;
+use tower_http::services::ServeDir;
+use tower_http::trace::TraceLayer;
+
+#[tokio::main]
+async fn main() {
+    tracing_subscriber::fmt()
+        .with_env_filter(
+            tracing_subscriber::EnvFilter::try_from_default_env()
+                .unwrap_or_else(|_| "info,sqlx=warn,tower_http=info".into()),
+        )
+        .init();
+
+    if let Err(e) = run().await {
+        tracing::error!("{e}");
+        std::process::exit(1);
+    }
+}
+
+async fn run() -> Result<(), String> {
+    let cfg = config::Config::from_env()?;
+    let conf = get_configuration(None).map_err(|e| format!("leptos configuration: {e}"))?;
+    let leptos_options = conf.leptos_options;
+    let addr = leptos_options.site_addr;
+
+    let db = sqlx::postgres::PgPoolOptions::new()
+        .max_connections(cfg.db_max_connections)
+        .acquire_timeout(std::time::Duration::from_secs(10))
+        .connect(&cfg.database_url)
+        .await
+        .map_err(|e| format!("cannot connect to the database: {e}"))?;
+    sqlx::migrate!("./migrations")
+        .run(&db)
+        .await
+        .map_err(|e| format!("database migration failed: {e}"))?;
+
+    let (catalog, errors) = catalog::load(&cfg.games_dir)?;
+    tracing::info!(games = catalog.len(), dir = %cfg.games_dir.display(), "game catalog loaded");
+    let state = AppState {
+        db: db.clone(),
+        catalog: Arc::new(std::sync::RwLock::new(catalog)),
+        catalog_errors: Arc::new(std::sync::RwLock::new(errors)),
+        settings: Arc::new(cfg.settings()),
+    };
+    catalog::watch(state.clone(), cfg.games_dir.clone());
+    tokio::spawn(housekeeping(db.clone()));
+
+    let routes = generate_route_list(App);
+    let mut router = Router::new()
+        .route("/healthz", get(|| async { "ok" }))
+        .route("/readyz", get(readyz).with_state(db.clone()));
+    if cfg.branding_dir.is_dir() {
+        router = router.nest_service("/branding", ServeDir::new(&cfg.branding_dir));
+    } else {
+        tracing::warn!("no branding directory: using the text wordmark");
+    }
+    let context_state = state.clone();
+    let router = router
+        .leptos_routes_with_context(
+            &leptos_options,
+            routes,
+            move || provide_context(context_state.clone()),
+            {
+                let options = leptos_options.clone();
+                move || shell(options.clone())
+            },
+        )
+        .fallback(leptos_axum::file_and_error_handler(shell))
+        .with_state(leptos_options)
+        .layer(CompressionLayer::new())
+        .layer(TraceLayer::new_for_http());
+
+    let listener = tokio::net::TcpListener::bind(&addr)
+        .await
+        .map_err(|e| format!("cannot listen on {addr}: {e}"))?;
+    tracing::info!("listening on http://{addr}");
+    axum::serve(
+        listener,
+        router.into_make_service_with_connect_info::<SocketAddr>(),
+    )
+    .with_graceful_shutdown(shutdown())
+    .await
+    .map_err(|e| e.to_string())
+}
+
+/// Ready when the database answers.
+async fn readyz(
+    axum::extract::State(db): axum::extract::State<sqlx::PgPool>,
+) -> (axum::http::StatusCode, &'static str) {
+    match sqlx::query("SELECT 1").execute(&db).await {
+        Ok(_) => (axum::http::StatusCode::OK, "ready"),
+        Err(_) => (
+            axum::http::StatusCode::SERVICE_UNAVAILABLE,
+            "database unavailable",
+        ),
+    }
+}
+
+/// Removes expired sessions, reset links and old sign-in attempts.
+async fn housekeeping(db: sqlx::PgPool) {
+    let mut tick = tokio::time::interval(std::time::Duration::from_secs(3600));
+    loop {
+        tick.tick().await;
+        for q in [
+            "DELETE FROM sessions WHERE expires_at < now()",
+            "DELETE FROM password_resets WHERE expires_at < now() - interval '1 day'",
+            "DELETE FROM login_attempts WHERE at < now() - interval '1 day'",
+        ] {
+            if let Err(e) = sqlx::query(q).execute(&db).await {
+                tracing::warn!(error = %e, "housekeeping failed");
+            }
+        }
+    }
+}
+
+/// Stops on Ctrl+C or SIGTERM (sent by Podman and Kubernetes).
+async fn shutdown() {
+    let ctrl_c = async {
+        let _ = tokio::signal::ctrl_c().await;
+    };
+    #[cfg(unix)]
+    let term = async {
+        if let Ok(mut s) = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())
+        {
+            s.recv().await;
+        }
+    };
+    #[cfg(not(unix))]
+    let term = std::future::pending::<()>();
+    tokio::select! {
+        () = ctrl_c => {},
+        () = term => {},
+    }
+    tracing::info!("shutting down");
+}
