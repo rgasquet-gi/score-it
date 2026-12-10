@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: Apache-2.0
+# Score It web application.
+[Unit]
+Description=Score It
+Requires=score-it-db.service
+After=score-it-db.service
+
+[Container]
+ContainerName=score-it
+Image=ghcr.io/rgasquet-gi/score-it:latest
+AutoUpdate=registry
+Network=score-it.network
+PublishPort=8080:8080
+Environment=DB_HOST=score-it-db
+Environment=DB_USER=scoreit
+Environment=DB_NAME=scoreit
+Environment=DB_PASSWORD_FILE=/run/secrets/score-it-db-password
+Secret=score-it-db-password
+# Optional settings (public address, e-mail) in this file; see score-it.env.example.
+EnvironmentFile=-%h/.config/score-it/score-it.env
+ReadOnly=true
+NoNewPrivileges=true
+DropCapability=ALL
+HealthCmd=/app/score-it healthcheck
+HealthInterval=30s
+HealthStartPeriod=20s
+# Uncomment to replace the bundled games with your own directory.
+# Volume=%h/.config/score-it/games:/app/games:ro,Z
+
+[Service]
+Restart=always
+TimeoutStartSec=120
+
+[Install]
+WantedBy=default.target
