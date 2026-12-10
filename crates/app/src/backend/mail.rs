@@ -1,0 +1,39 @@
+// SPDX-License-Identifier: Apache-2.0
+//! Outgoing e-mail (password reset).
+//!
+//! Configured with `SMTP_URL` (e.g. `smtps://user:pass@smtp.example.org`) and
+//! `MAIL_FROM`. Without them, the link is written to the server log, which is
+//! convenient in development and must not be used in production.
+
+use super::AppState;
+use lettre::message::{header::ContentType, Mailbox};
+use lettre::{AsyncSmtpTransport, AsyncTransport, Message, Tokio1Executor};
+
+pub async fn send_reset(state: &AppState, to: &str, link: &str) {
+    let Some(smtp) = &state.settings.smtp else {
+        tracing::warn!(%to, %link, "SMTP not configured: password reset link not sent");
+        return;
+    };
+    let body = format!(
+        "Bonjour,\n\nPour choisir un nouveau mot de passe Score It, ouvrez ce lien \
+         (valable une heure) :\n\n{link}\n\nSi vous n'êtes pas à l'origine de cette \
+         demande, ignorez ce message : votre mot de passe ne change pas.\n"
+    );
+    let result = async {
+        let from: Mailbox = smtp.from.parse()?;
+        let to: Mailbox = to.parse()?;
+        let message = Message::builder()
+            .from(from)
+            .to(to)
+            .subject("Score It — réinitialisation du mot de passe")
+            .header(ContentType::TEXT_PLAIN)
+            .body(body)?;
+        let transport = AsyncSmtpTransport::<Tokio1Executor>::from_url(&smtp.url)?.build();
+        transport.send(message).await?;
+        Ok::<_, Box<dyn std::error::Error + Send + Sync>>(())
+    }
+    .await;
+    if let Err(e) = result {
+        tracing::error!(error = %e, "could not send the password reset e-mail");
+    }
+}
