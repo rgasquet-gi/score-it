@@ -12,7 +12,7 @@ use crate::backend::{auth, db_error, matches, state, user_error};
 /// Most rounds a game can hold; protects the server from absurd payloads.
 pub const MAX_ROUNDS: usize = 500;
 
-#[server(endpoint = "start_match")]
+#[server(endpoint = "start_match", input = leptos::server_fn::codec::Json)]
 pub async fn start_match(game_slug: String, seats: Vec<SeatInput>) -> Result<Uuid, ServerFnError> {
     let state = state()?;
     let me = auth::require_user().await?;
@@ -90,7 +90,10 @@ pub async fn get_match(id: Uuid) -> Result<MatchView, ServerFnError> {
 }
 
 /// Replaces round `index` (or appends when `index` is the number of rounds).
-#[server(endpoint = "save_round")]
+///
+/// JSON encoded: URL encoding drops the empty value maps of players who
+/// entered nothing, which would shift the following players' values.
+#[server(endpoint = "save_round", input = leptos::server_fn::codec::Json)]
 pub async fn save_round(
     id: Uuid,
     index: usize,
