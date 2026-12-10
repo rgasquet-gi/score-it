@@ -1,0 +1,89 @@
+slug: tarot
+name: Tarot
+category: Cartes
+description: Le preneur joue contre la défense ; les points dépendent du contrat et des bouts.
+tags: [cartes, traditionnel, plis]
+rules_url: https://www.fftarot.fr/
+players: { min: 3, max: 5 }
+rounds:
+  label: Donne
+round_inputs:
+  - key: taker
+    label: Preneur
+    type: player
+  - key: partner
+    label: Partenaire appelé
+    type: player
+    optional: true
+    show_if: "players == 5"
+    help: Laissez vide si le preneur s'est appelé lui-même.
+  - key: contract
+    label: Contrat
+    type: choice
+    options:
+      - { value: 1, label: Petite }
+      - { value: 2, label: Garde }
+      - { value: 4, label: Garde sans }
+      - { value: 6, label: Garde contre }
+  - key: bouts
+    label: Bouts du preneur
+    type: int
+    min: 0
+    max: 3
+  - key: points
+    label: Points réalisés par le preneur
+    type: number
+    min: 0
+    max: 91
+    steps: [0.5, 1, 5]
+  - key: petit
+    label: Petit au bout
+    type: choice
+    default: 0
+    options:
+      - { value: 0, label: Personne }
+      - { value: 1, label: Attaque }
+      - { value: -1, label: Défense }
+  - key: poignee
+    label: Poignée annoncée
+    type: choice
+    default: 0
+    options:
+      - { value: 0, label: Aucune }
+      - { value: 20, label: Simple (20) }
+      - { value: 30, label: Double (30) }
+      - { value: 40, label: Triple (40) }
+    help: La prime de poignée va au camp vainqueur de la donne.
+vars:
+  target: "pick(bouts, 56, 51, 41, 36)"
+  diff: "points - target"
+  sign: "if(diff >= 0, 1, -1)"
+  base: "sign * (25 + abs(diff)) * contract + petit * 10 * contract + sign * poignee"
+score: >-
+  if(players == 5,
+     if(is_taker and (is_partner or not has_partner), base * 4,
+        if(is_taker, base * 2, if(is_partner, base, -base))),
+     if(is_taker, base * (players - 1), -base))
+help: Objectif du preneur — 56 points sans bout, 51 avec 1, 41 avec 2, 36 avec 3.
+examples:
+  - name: Garde gagnée puis petite chutée à 4 joueurs
+    players: [Léa, Hugo, Inès, Tom]
+    rounds:
+      - round: { taker: Léa, contract: 2, bouts: 2, points: 51 }
+      - round: { taker: Hugo, contract: 1, bouts: 1, points: 45, petit: -1, poignee: 20 }
+    expect:
+      totals: { Léa: 271, Hugo: -253, Inès: -9, Tom: -9 }
+      winners: [Léa]
+  - name: À 5 joueurs avec un partenaire
+    players: [Léa, Hugo, Inès, Tom, Camille]
+    rounds:
+      - round: { taker: Léa, partner: Inès, contract: 2, bouts: 3, points: 40 }
+    expect:
+      totals: { Léa: 116, Hugo: -58, Inès: 58, Tom: -58, Camille: -58 }
+      winners: [Léa]
+  - name: À 5 joueurs, le preneur s'appelle seul
+    players: [Léa, Hugo, Inès, Tom, Camille]
+    rounds:
+      - round: { taker: Léa, contract: 1, bouts: 1, points: 51 }
+    expect:
+      totals: { Léa: 100, Hugo: -25, Inès: -25, Tom: -25, Camille: -25 }
