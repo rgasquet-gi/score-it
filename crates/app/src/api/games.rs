@@ -39,10 +39,13 @@ fn card(g: &score_core::Game, coll: &[(String, String)]) -> GameCard {
     }
 }
 
-/// Searches the catalog. Searches without result are recorded so the team
-/// knows which games to add.
+/// Searches the catalog. With `record_missing`, a search without result is
+/// recorded so the team knows which games to add (not for every keystroke).
 #[server(endpoint = "search_games")]
-pub async fn search_games(query: String) -> Result<Vec<GameCard>, ServerFnError> {
+pub async fn search_games(
+    query: String,
+    record_missing: bool,
+) -> Result<Vec<GameCard>, ServerFnError> {
     let state = state()?;
     let me = auth::current_user().await?;
     let coll = collection(&state.db, me.as_ref().map(|m| m.id)).await?;
@@ -61,7 +64,7 @@ pub async fn search_games(query: String) -> Result<Vec<GameCard>, ServerFnError>
             .then_with(|| a.name.cmp(&b.name))
     });
     let q = score_core::fold(query.trim());
-    if cards.is_empty() && q.chars().count() >= 3 {
+    if record_missing && cards.is_empty() && q.chars().count() >= 3 {
         sqlx::query(
             "INSERT INTO missing_game_searches (query) VALUES ($1) \
              ON CONFLICT (query) DO UPDATE SET count = missing_game_searches.count + 1, last_at = now()",
