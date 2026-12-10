@@ -1,0 +1,24 @@
+slug: les-cinq-rois
+name: Les Cinq Rois
+category: Cartes
+description: Onze manches de combinaisons ; les cartes restant en main coûtent des points.
+tags: [cartes, combinaisons, famille]
+players: { min: 2, max: 7 }
+winner: lowest
+rounds:
+  label: Manche
+  max: 11
+player_inputs:
+  - { key: points, label: Points des cartes restées en main, type: int, min: 0, steps: [1, 5, 10] }
+score: "points"
+help: Un joker vaut 50 points, la carte bonus de la manche 20.
+examples:
+  - name: Début de partie
+    players: [Léa, Hugo]
+    rounds:
+      - players: { Léa: { points: 0 }, Hugo: { points: 13 } }
+      - players: { Léa: { points: 55 }, Hugo: { points: 0 } }
+    expect:
+      totals: { Léa: 55, Hugo: 13 }
+      winners: [Hugo]
+      finished: false
