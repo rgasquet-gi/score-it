@@ -1,0 +1,22 @@
+slug: dune-imperium
+name: "Dune : Imperium"
+category: Stratégie
+description: Placement d'ouvriers et deck-building sur Arrakis — 10 points de victoire déclenchent la fin.
+tags: [stratégie, deck-building, placement]
+players: { min: 1, max: 4 }
+rounds:
+  label: Décompte final
+  max: 1
+player_inputs:
+  - { key: vp, label: Points de victoire, type: int, min: 0, max: 30 }
+  - { key: spice, label: Épice (départage), type: int, min: 0, default: 0 }
+score: "vp + spice / 1000"
+help: En cas d'égalité, le joueur avec le plus d'épice l'emporte (l'épice départage sans compter comme points).
+examples:
+  - name: Égalité départagée par l'épice
+    players: [Léa, Hugo, Inès]
+    rounds:
+      - players: { Léa: { vp: 11, spice: 3 }, Hugo: { vp: 11, spice: 5 }, Inès: { vp: 8 } }
+    expect:
+      winners: [Hugo]
+      finished: true
