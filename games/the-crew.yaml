@@ -1,0 +1,32 @@
+slug: the-crew
+name: The Crew
+category: Coopératif
+description: Jeu de plis coopératif — l'équipage réussit ses missions ensemble.
+tags: [coopératif, cartes, plis]
+players: { min: 2, max: 5 }
+mode: cooperative
+rounds:
+  label: Tentative
+round_inputs:
+  - { key: mission, label: Numéro de la mission, type: int, min: 1, max: 50 }
+  - { key: success, label: Mission réussie, type: bool }
+score: "if(success, 1, 0)"
+outcome: "success"
+help: Notez chaque tentative ; la partie est gagnée si la dernière mission jouée est réussie.
+examples:
+  - name: Échec puis réussite de la mission 1
+    players: [Léa, Hugo, Inès]
+    rounds:
+      - round: { mission: 1, success: false }
+      - round: { mission: 1, success: true }
+    expect:
+      totals: { Léa: 1, Hugo: 1, Inès: 1 }
+      winners: [Léa, Hugo, Inès]
+      outcome: true
+  - name: L'équipage échoue
+    players: [Léa, Hugo]
+    rounds:
+      - round: { mission: 4, success: false }
+    expect:
+      winners: []
+      outcome: false
