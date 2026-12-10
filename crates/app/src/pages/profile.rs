@@ -39,7 +39,7 @@ fn ProfileBody(me: Me) -> impl IntoView {
             nav("/", Default::default());
         }
     });
-    let year = chrono::Utc::now().format("%Y").to_string();
+    let year = time::OffsetDateTime::now_utc().year().to_string();
 
     view! {
         <section class="profile-head">
@@ -121,10 +121,12 @@ fn ProfileBody(me: Me) -> impl IntoView {
         {me.is_admin.then_some(view! { <a class="btn btn-ghost btn-block" href="/admin">"Tableau de bord admin"</a> })}
         <button class="btn btn-outline btn-block" on:click=move |_| { logout.dispatch(()); }>"Se déconnecter"</button>
         <p class="version muted">
-            <Transition fallback=|| ()>
-                {move || session.info.get().and_then(|r| r.ok()).map(|i| format!("Score It {}", i.version))}
-            </Transition>
-            " · "<a href="https://rgasquet-gi.github.io/score-it/">"Aide"</a>
+            <span>{move || {
+                let version = session.info.get().and_then(|r| r.ok()).map(|i| i.version).unwrap_or_default();
+                format!("Score It {version}")
+            }}</span>
+            " · "
+            <a href="https://rgasquet-gi.github.io/score-it/">"Aide"</a>
         </p>
     }
 }
