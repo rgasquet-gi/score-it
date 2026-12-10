@@ -18,6 +18,12 @@ use tower_http::trace::TraceLayer;
 
 #[tokio::main]
 async fn main() {
+    // `score-it healthcheck`: used by container health checks, where the
+    // minimal image has no curl.
+    if std::env::args().nth(1).as_deref() == Some("healthcheck") {
+        std::process::exit(healthcheck().await);
+    }
+
     tracing_subscriber::fmt()
         .with_env_filter(
             tracing_subscriber::EnvFilter::try_from_default_env()
@@ -95,6 +101,27 @@ async fn run() -> Result<(), String> {
     .with_graceful_shutdown(shutdown())
     .await
     .map_err(|e| e.to_string())
+}
+
+/// Calls `/healthz` on the local server; exit code 0 when healthy.
+async fn healthcheck() -> i32 {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    let addr = std::env::var("LEPTOS_SITE_ADDR").unwrap_or_else(|_| "127.0.0.1:8080".into());
+    let port = addr.rsplit(':').next().unwrap_or("8080").to_string();
+    let check = async {
+        let mut s = tokio::net::TcpStream::connect(format!("127.0.0.1:{port}")).await?;
+        s.write_all(b"GET /healthz HTTP/1.0\r\nHost: localhost\r\n\r\n")
+            .await?;
+        let mut buf = Vec::new();
+        s.read_to_end(&mut buf).await?;
+        Ok::<bool, std::io::Error>(
+            buf.starts_with(b"HTTP/1.1 200") || buf.starts_with(b"HTTP/1.0 200"),
+        )
+    };
+    match tokio::time::timeout(std::time::Duration::from_secs(3), check).await {
+        Ok(Ok(true)) => 0,
+        _ => 1,
+    }
 }
 
 /// Ready when the database answers.
