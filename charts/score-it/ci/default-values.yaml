@@ -1,0 +1,21 @@
+# Used by chart-testing in CI (k3d cluster, restricted Pod Security).
+publicUrl: http://score-it.local
+ingress:
+  enabled: true
+  className: traefik
+  host: score-it.local
+games:
+  files:
+    test-game.yaml: |
+      slug: test-game
+      name: Jeu de test
+      players: { min: 2, max: 4 }
+      player_inputs:
+        - { key: points, label: Points, type: int }
+      score: "points"
+      examples:
+        - name: simple
+          players: [A, B]
+          rounds:
+            - players: { A: { points: 3 }, B: { points: 1 } }
+          expect: { winners: [A] }
