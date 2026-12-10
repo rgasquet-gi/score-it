@@ -1,0 +1,23 @@
+slug: rami
+name: Rami
+category: Cartes
+description: Posez vos combinaisons ; les cartes restées en main sont des points de pénalité.
+tags: [cartes, traditionnel, combinaisons]
+players: { min: 2, max: 6 }
+winner: lowest
+rounds:
+  label: Manche
+player_inputs:
+  - { key: points, label: Pénalités, type: int, min: 0, steps: [1, 5, 10] }
+score: "points"
+help: Fixez ensemble la fin de partie (nombre de manches ou score limite) et terminez la partie à ce moment-là.
+examples:
+  - name: Deux manches
+    players: [Léa, Hugo, Inès]
+    rounds:
+      - players: { Léa: { points: 0 }, Hugo: { points: 24 }, Inès: { points: 41 } }
+      - players: { Léa: { points: 30 }, Hugo: { points: 0 }, Inès: { points: 12 } }
+    expect:
+      totals: { Léa: 30, Hugo: 24, Inès: 53 }
+      winners: [Hugo]
+      finished: false
