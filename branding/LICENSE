@@ -1,0 +1,44 @@
+Score It brand assets — All rights reserved
+============================================
+
+Copyright (c) 2026 rgasquet-gi (owner of the Score It project).
+Original design: Studio Thais.
+
+This directory (`branding/`) contains the "Score It" name, logo, icons,
+patterns and other brand assets. These files are NOT covered by the Apache
+License 2.0 that applies to the rest of this repository.
+
+Permitted use
+-------------
+These assets may be used only:
+
+  1. in the official Score It project, as published at
+     https://github.com/rgasquet-gi/score-it, and in builds and container
+     images published by that project (for example under
+     ghcr.io/rgasquet-gi/);
+  2. unmodified, to refer to the official Score It project (for example in
+     an article, a review or a link to the project).
+
+Not permitted
+-------------
+Without prior written permission from the copyright holder, you may not:
+
+  - use, copy, modify or redistribute these assets in a fork, derivative
+    work or any other project;
+  - use the "Score It" name or logo to identify a fork, a modified version
+    or another product or service;
+  - use these assets in a way that suggests endorsement by the Score It
+    project.
+
+Forks
+-----
+If you fork this repository, delete or replace the contents of this
+directory and change the application name before publishing your work. The
+application runs without these files: it falls back to a plain text
+wordmark (see docs/src/deploy/branding.md).
+
+As stated in section 6 of the Apache License 2.0, that license does not grant
+permission to use the trade names, trademarks, service marks or product
+names of the Licensor.
+
+Contact: open an issue at https://github.com/rgasquet-gi/score-it/issues.
