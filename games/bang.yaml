@@ -1,0 +1,47 @@
+slug: bang
+name: Bang!
+category: Rôles cachés
+description: Shérif, adjoints, hors-la-loi et renégat s'affrontent au Far West.
+tags: [rôles cachés, ambiance, élimination]
+players: { min: 4, max: 7 }
+rounds:
+  label: Partie
+  max: 1
+player_inputs:
+  - key: role
+    label: Rôle
+    type: choice
+    options:
+      - { value: 1, label: Shérif }
+      - { value: 2, label: Adjoint }
+      - { value: 3, label: Hors-la-loi }
+      - { value: 4, label: Renégat }
+round_inputs:
+  - key: winning_side
+    label: Camp vainqueur
+    type: choice
+    options:
+      - { value: 1, label: Shérif et adjoints }
+      - { value: 2, label: Hors-la-loi }
+      - { value: 3, label: Renégat }
+score: "if(winning_side == 1, role <= 2, if(winning_side == 2, role == 3, role == 4))"
+win_if: "total > 0"
+checks:
+  - rule: "count_of(role == 1) == 1"
+    message: Il faut exactement un Shérif.
+examples:
+  - name: Les hors-la-loi gagnent
+    players: [Léa, Hugo, Inès, Tom]
+    rounds:
+      - round: { winning_side: 2 }
+        players: { Léa: { role: 1 }, Hugo: { role: 3 }, Inès: { role: 3 }, Tom: { role: 4 } }
+    expect:
+      winners: [Hugo, Inès]
+      finished: true
+  - name: Le shérif et son adjoint gagnent
+    players: [Léa, Hugo, Inès, Tom, Camille]
+    rounds:
+      - round: { winning_side: 1 }
+        players: { Léa: { role: 1 }, Hugo: { role: 2 }, Inès: { role: 3 }, Tom: { role: 3 }, Camille: { role: 4 } }
+    expect:
+      winners: [Léa, Hugo]
