@@ -1,0 +1,26 @@
+slug: timebomb
+name: Time Bomb
+category: Ambiance
+description: Rôles cachés — l'équipe de Sherlock désamorce, celle de Moriarty fait exploser.
+tags: [ambiance, rôles cachés, équipes]
+players: { min: 4, max: 8 }
+mode: teams
+teams:
+  count: 2
+  names: [Sherlock, Moriarty]
+rounds:
+  label: Partie
+  max: 1
+round_inputs:
+  - { key: winning_team, label: Camp vainqueur, type: team }
+score: "if(is_winning_team, 1, 0)"
+help: Attribuez à chacun son camp révélé en fin de partie.
+examples:
+  - name: Moriarty fait exploser la bombe
+    players: [Léa, Hugo, Inès, Tom]
+    teams: [1, 1, 1, 2]
+    rounds:
+      - round: { winning_team: 2 }
+    expect:
+      winners: [Tom]
+      finished: true
