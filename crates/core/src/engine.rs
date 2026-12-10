@@ -230,6 +230,23 @@ impl Scope for GameScope {
     }
 }
 
+struct WinScope {
+    total: f64,
+    players: usize,
+    rounds: usize,
+}
+
+impl Scope for WinScope {
+    fn var(&self, name: &str) -> Option<Value> {
+        Some(Value::Num(match name {
+            "total" => self.total,
+            "players" => self.players as f64,
+            "round" => self.rounds as f64,
+            _ => return None,
+        }))
+    }
+}
+
 fn clean(n: f64) -> f64 {
     // Avoid -0 and floating noise such as 41.99999999.
     let r = (n * 1e6).round() / 1e6;
@@ -371,6 +388,11 @@ impl Game {
             let v = e.eval_num(&ctx)?;
             ctx.vars.push((name.clone(), v));
         }
+        for (rule, message) in &self.checks {
+            if !rule.eval_bool(&ctx)? {
+                return Err(EngineError::Input(message.clone()));
+            }
+        }
         if !self.player_vars.is_empty() {
             // Computed in steps so that a player var can aggregate earlier ones.
             let mut all: Vec<Vec<(String, f64)>> = vec![Vec::new(); seats.len()];
@@ -424,7 +446,18 @@ impl Game {
             let won = outcome == Some(true);
             (vec![1; seats.len()], if won { (0..seats.len()).collect() } else { Vec::new() })
         } else {
-            rank(&totals, self.def.winner)
+            let (ranks, mut winners) = rank(&totals, self.def.winner);
+            if let Some(cond) = &self.win_if {
+                let mut kept = Vec::new();
+                for &w in &winners {
+                    let scope = WinScope { total: totals[w], players: seats.len(), rounds: played };
+                    if cond.eval_bool(&scope)? {
+                        kept.push(w);
+                    }
+                }
+                winners = kept;
+            }
+            (ranks, winners)
         };
 
         Ok(Standing { rounds, totals, ranks, winners, finished, outcome })
