@@ -74,6 +74,11 @@ impl Catalog {
         Ok(())
     }
 
+    /// Adds a game, replacing any game with the same slug.
+    pub fn replace(&mut self, game: Game) {
+        self.games.insert(game.slug().to_string(), game);
+    }
+
     pub fn get(&self, slug: &str) -> Option<&Game> {
         self.games.get(slug)
     }
