@@ -1,0 +1,20 @@
+slug: trio
+name: Trio
+category: Cartes
+description: Révélez des cartes pour former des trios — trois trios ou le trio de 7 l'emportent.
+tags: [cartes, mémoire, rapide]
+players: { min: 3, max: 6 }
+rounds:
+  label: Partie
+  max: 1
+round_inputs:
+  - { key: winner, label: Gagnant, type: player }
+score: "if(is_winner, 1, 0)"
+examples:
+  - name: Victoire avec trois trios
+    players: [Léa, Hugo, Inès]
+    rounds:
+      - round: { winner: Hugo }
+    expect:
+      winners: [Hugo]
+      finished: true
