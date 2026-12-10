@@ -14,6 +14,7 @@
 - [Jeux disponibles](games/catalog.md)
 - [Format des fichiers de jeu](games/format.md)
 - [Ajouter un jeu](games/adding.md)
+- [Revue du comptage, jeu par jeu](games/ux-review.md)
 
 # Installer
 
