@@ -1,0 +1,24 @@
+slug: 6-qui-prend
+name: 6 qui prend !
+category: Cartes
+description: Ramassez le moins de têtes de bœuf possible.
+tags: [cartes, famille, ambiance]
+players: { min: 2, max: 10 }
+winner: lowest
+rounds:
+  label: Manche
+  end_when: "max_total >= 66"
+player_inputs:
+  - { key: heads, label: Têtes de bœuf, type: int, min: 0, max: 200, steps: [1, 5] }
+score: "heads"
+help: La partie s'arrête quand un joueur atteint 66 têtes de bœuf.
+examples:
+  - name: Un joueur dépasse 66
+    players: [Léa, Hugo, Inès, Tom]
+    rounds:
+      - players: { Léa: { heads: 12 }, Hugo: { heads: 30 }, Inès: { heads: 5 }, Tom: { heads: 21 } }
+      - players: { Léa: { heads: 20 }, Hugo: { heads: 40 }, Inès: { heads: 11 }, Tom: { heads: 2 } }
+    expect:
+      totals: { Léa: 32, Hugo: 70, Inès: 16, Tom: 23 }
+      winners: [Inès]
+      finished: true
