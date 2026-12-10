@@ -1,0 +1,28 @@
+slug: codenames
+name: Codenames
+category: Ambiance
+description: Deux équipes, deux maîtres-espions — la première qui trouve tous ses agents gagne.
+tags: [ambiance, équipes, mots]
+players: { min: 4, max: 8 }
+mode: teams
+teams:
+  count: 2
+  names: [Rouge, Bleue]
+rounds:
+  label: Partie
+  max: 1
+round_inputs:
+  - key: winning_team
+    label: Équipe gagnante
+    type: team
+score: "if(is_winning_team, 1, 0)"
+examples:
+  - name: L'équipe bleue gagne
+    players: [Léa, Hugo, Inès, Tom]
+    teams: [1, 1, 2, 2]
+    rounds:
+      - round: { winning_team: 2 }
+    expect:
+      totals: { Léa: 0, Hugo: 0, Inès: 1, Tom: 1 }
+      winners: [Inès, Tom]
+      finished: true
