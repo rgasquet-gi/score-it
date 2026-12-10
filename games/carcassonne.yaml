@@ -1,0 +1,26 @@
+slug: carcassonne
+name: Carcassonne
+category: Placement de tuiles
+description: Routes, villes et abbayes — notez chaque décompte au fil de la partie.
+tags: [tuiles, famille, stratégie]
+players: { min: 2, max: 6 }
+rounds:
+  label: Décompte
+player_inputs:
+  - key: points
+    label: Points marqués
+    type: int
+    min: 0
+    steps: [1, 5]
+score: "points"
+help: Ajoutez un décompte à chaque fois que des points sont marqués, puis le décompte final.
+examples:
+  - name: Deux décomptes
+    players: [Léa, Hugo]
+    rounds:
+      - players: { Léa: { points: 12 }, Hugo: { points: 8 } }
+      - players: { Léa: { points: 20 }, Hugo: { points: 30 } }
+    expect:
+      totals: { Léa: 32, Hugo: 38 }
+      winners: [Hugo]
+      finished: false
