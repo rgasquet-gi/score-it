@@ -1,0 +1,28 @@
+slug: terraforming-mars
+name: Terraforming Mars
+category: Stratégie
+description: Terraformez Mars — le décompte final additionne plusieurs catégories.
+tags: [stratégie, cartes, expert]
+players: { min: 1, max: 5 }
+rounds:
+  label: Décompte final
+  max: 1
+player_inputs:
+  - { key: tr, label: Niveau de terraformation (NT), type: int, min: 0 }
+  - { key: awards, label: Récompenses, type: int, min: 0, steps: [2, 5] }
+  - { key: milestones, label: Objectifs, type: int, min: 0, max: 15, steps: [5] }
+  - { key: greenery, label: Forêts, type: int, min: 0 }
+  - { key: cities, label: Villes (forêts adjacentes), type: int, min: 0 }
+  - { key: cards, label: Points des cartes, type: int, steps: [1, 5] }
+score: "tr + awards + milestones + greenery + cities + cards"
+examples:
+  - name: Décompte final
+    players: [Léa, Hugo]
+    rounds:
+      - players:
+          Léa: { tr: 38, awards: 7, milestones: 10, greenery: 9, cities: 11, cards: 18 }
+          Hugo: { tr: 42, awards: 5, milestones: 5, greenery: 12, cities: 8, cards: 14 }
+    expect:
+      totals: { Léa: 93, Hugo: 86 }
+      winners: [Léa]
+      finished: true
