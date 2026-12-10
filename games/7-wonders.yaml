@@ -1,0 +1,35 @@
+slug: 7-wonders
+name: 7 Wonders
+category: Civilisation
+description: Développez votre cité sur trois âges ; chaque catégorie de points se compte à la fin.
+tags: [stratégie, draft, civilisation]
+players: { min: 3, max: 7 }
+rounds:
+  label: Décompte final
+  max: 1
+player_inputs:
+  - { key: military, label: Conflits militaires, type: int, min: -6, max: 18 }
+  - { key: coins, label: Pièces (1 point pour 3), type: int, min: 0, max: 99 }
+  - { key: wonder, label: Merveille, type: int, min: 0 }
+  - { key: civilian, label: Bâtiments civils (bleus), type: int, min: 0 }
+  - { key: commercial, label: Bâtiments commerciaux (jaunes), type: int, min: 0 }
+  - { key: guilds, label: Guildes (violets), type: int, min: 0 }
+  - { key: tablets, label: Science — tablettes, type: int, min: 0, max: 10 }
+  - { key: compasses, label: Science — compas, type: int, min: 0, max: 10 }
+  - { key: gears, label: Science — engrenages, type: int, min: 0, max: 10 }
+player_vars:
+  science: "tablets * tablets + compasses * compasses + gears * gears + 7 * min(tablets, compasses, gears)"
+score: "military + floor(coins / 3) + wonder + civilian + commercial + guilds + science"
+help: Saisissez les symboles scientifiques, l'application calcule les points (carrés + 7 par série complète).
+examples:
+  - name: Décompte complet avec la science
+    players: [Léa, Hugo, Inès]
+    rounds:
+      - players:
+          Léa: { military: 6, coins: 10, wonder: 7, civilian: 12, commercial: 4, guilds: 5, tablets: 2, compasses: 2, gears: 1 }
+          Hugo: { military: -2, coins: 2, wonder: 10, civilian: 20, commercial: 6, guilds: 0, tablets: 3, compasses: 0, gears: 1 }
+          Inès: { military: 1, coins: 5, wonder: 3, civilian: 15, commercial: 2, guilds: 4 }
+    expect:
+      totals: { Léa: 53, Hugo: 44, Inès: 26 }
+      winners: [Léa]
+      finished: true
