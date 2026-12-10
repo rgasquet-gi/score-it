@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 //! Data exchanged between the server and the browser.
 
-use chrono::{DateTime, NaiveDate, Utc};
 use score_core::{GameDef, RoundEntry, Standing};
 use serde::{Deserialize, Serialize};
+use time::{Date, OffsetDateTime};
 use uuid::Uuid;
 
 /// The signed-in user.
@@ -14,7 +14,7 @@ pub struct Me {
     pub display_name: String,
     pub first_name: Option<String>,
     pub last_name: Option<String>,
-    pub birth_date: Option<NaiveDate>,
+    pub birth_date: Option<Date>,
     pub avatar: String,
     pub is_public: bool,
     pub is_admin: bool,
@@ -98,7 +98,8 @@ pub struct MatchView {
     pub standing: Standing,
     pub status: MatchStatus,
     pub can_edit: bool,
-    pub started_at: DateTime<Utc>,
+    #[serde(with = "time::serde::rfc3339")]
+    pub started_at: OffsetDateTime,
 }
 
 /// A line of the game history.
@@ -108,10 +109,21 @@ pub struct MatchSummary {
     pub game_slug: String,
     pub game_name: String,
     pub status: MatchStatus,
-    pub started_at: DateTime<Utc>,
+    #[serde(with = "time::serde::rfc3339")]
+    pub started_at: OffsetDateTime,
     pub players: Vec<String>,
     pub winners: Vec<String>,
     pub my_rank: Option<i32>,
+}
+
+/// "dd/mm/yyyy", as French readers expect.
+pub fn format_date(d: Date) -> String {
+    format!("{:02}/{:02}/{}", d.day(), u8::from(d.month()), d.year())
+}
+
+/// Parses "yyyy-mm-dd" (an HTML date input).
+pub fn parse_date(s: &str) -> Option<Date> {
+    Date::parse(s, time::macros::format_description!("[year]-[month]-[day]")).ok()
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

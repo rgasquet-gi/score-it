@@ -2,8 +2,8 @@
 //! Sign-up, sign-in, profile and account deletion.
 
 use crate::model::{AppInfo, Me};
-use chrono::NaiveDate;
 use leptos::prelude::*;
+use time::Date;
 
 #[cfg(feature = "ssr")]
 use crate::backend::{auth, db_error, state, user_error};
@@ -169,7 +169,7 @@ pub async fn update_profile(
     display_name: String,
     first_name: Option<String>,
     last_name: Option<String>,
-    birth_date: Option<NaiveDate>,
+    birth_date: Option<Date>,
     avatar: String,
     is_public: bool,
 ) -> Result<Me, ServerFnError> {

@@ -26,9 +26,9 @@ axum = "0.8"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "signal", "time", "fs"] }
 tower = "0.5"
 tower-http = { version = "0.6", features = ["fs", "compression-gzip", "compression-br", "trace", "set-header"] }
-sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "tls-rustls", "postgres", "uuid", "chrono", "json", "migrate", "derive", "macros"] }
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "tls-rustls", "postgres", "uuid", "time", "json", "migrate", "derive", "macros"] }
 uuid = { version = "1", features = ["v4", "serde", "js"] }
-chrono = { version = "0.4", default-features = false, features = ["clock", "serde", "std", "wasmbind"] }
+time = { version = "0.3", features = ["serde-human-readable", "macros", "formatting", "parsing", "wasm-bindgen"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
 wasm-bindgen = "0.2"

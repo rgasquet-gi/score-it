@@ -3,9 +3,9 @@
 
 use super::{badges, db_error, user_error, AppState};
 use crate::model::{MatchStatus, MatchView, Me, SeatView};
-use chrono::{DateTime, Utc};
 use leptos::prelude::ServerFnError;
 use score_core::{elo, Game, RoundEntry, Seat};
+use time::OffsetDateTime;
 use uuid::Uuid;
 
 pub struct MatchRecord {
@@ -14,7 +14,7 @@ pub struct MatchRecord {
     pub owner_id: Uuid,
     pub status: MatchStatus,
     pub rounds: Vec<RoundEntry>,
-    pub started_at: DateTime<Utc>,
+    pub started_at: OffsetDateTime,
     pub seats: Vec<SeatView>,
 }
 
@@ -41,7 +41,7 @@ struct MatchRow {
     owner_id: Uuid,
     status: String,
     rounds: sqlx::types::Json<Vec<RoundEntry>>,
-    started_at: DateTime<Utc>,
+    started_at: OffsetDateTime,
 }
 
 #[derive(sqlx::FromRow)]

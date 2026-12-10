@@ -207,7 +207,7 @@ struct MeRow {
     display_name: String,
     first_name: Option<String>,
     last_name: Option<String>,
-    birth_date: Option<chrono::NaiveDate>,
+    birth_date: Option<time::Date>,
     avatar: String,
     is_public: bool,
     is_admin: bool,

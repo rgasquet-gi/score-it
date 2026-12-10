@@ -170,7 +170,7 @@ struct HistoryRow {
     id: Uuid,
     game_slug: String,
     status: String,
-    started_at: chrono::DateTime<chrono::Utc>,
+    started_at: time::OffsetDateTime,
     players: Vec<String>,
     winners: Vec<String>,
     my_rank: Option<i32>,
@@ -180,8 +180,8 @@ struct HistoryRow {
 #[server(endpoint = "history")]
 pub async fn history(
     game_slug: Option<String>,
-    from: Option<chrono::NaiveDate>,
-    to: Option<chrono::NaiveDate>,
+    from: Option<time::Date>,
+    to: Option<time::Date>,
     with_player: Option<Uuid>,
     page: u32,
 ) -> Result<Vec<MatchSummary>, ServerFnError> {
