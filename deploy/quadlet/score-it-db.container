@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: Apache-2.0
+# PostgreSQL for Score It.
+[Unit]
+Description=Score It database (PostgreSQL)
+
+[Container]
+ContainerName=score-it-db
+Image=docker.io/library/postgres:17
+AutoUpdate=registry
+Network=score-it.network
+Volume=score-it-db.volume:/var/lib/postgresql/data
+Environment=POSTGRES_USER=scoreit
+Environment=POSTGRES_DB=scoreit
+Environment=PGDATA=/var/lib/postgresql/data/pgdata
+Environment=POSTGRES_PASSWORD_FILE=/run/secrets/score-it-db-password
+Secret=score-it-db-password
+HealthCmd=pg_isready -U scoreit -d scoreit
+HealthInterval=10s
+HealthStartPeriod=20s
+NoNewPrivileges=true
+
+[Service]
+Restart=always
+TimeoutStartSec=120
+
+[Install]
+WantedBy=default.target
