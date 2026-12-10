@@ -190,6 +190,7 @@ def main() -> int:
         page = ctx.new_page()
         console = []
         page.on("pageerror", lambda e: console.append(str(e)))
+        page.on("console", lambda m: console.append(m.text) if m.type == "error" else None)
         register(page, args.base)
         for g in games:
             try:
@@ -201,6 +202,11 @@ def main() -> int:
             print(f"{status:4} {g['slug']}" + ("" if not problems else "\n     " + "\n     ".join(problems)))
             if problems:
                 failures[g["slug"]] = problems
+        # Every screen must hydrate without a browser error.
+        for path in ["/", "/jeux", "/classement", "/amis", "/profil", "/historique", "/recap/2026"]:
+            page.goto(args.base + path)
+            page.wait_for_load_state("networkidle")
+            page.wait_for_timeout(300)
         if console:
             print("browser errors:", *console[:5], sep="\n  ")
             failures["browser"] = console
