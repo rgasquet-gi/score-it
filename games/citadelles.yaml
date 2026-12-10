@@ -1,0 +1,31 @@
+slug: citadelles
+name: Citadelles
+category: Cartes
+description: Bâtissez la plus prestigieuse cité grâce aux personnages.
+tags: [cartes, rôles, bluff]
+players: { min: 2, max: 8 }
+rounds:
+  label: Décompte final
+  max: 1
+player_inputs:
+  - { key: districts, label: Coût total des quartiers, type: int, min: 0 }
+  - { key: five_colors, label: Quartiers des 5 couleurs (+3), type: bool }
+  - { key: first_complete, label: Premier à avoir terminé sa cité (+4), type: bool }
+  - { key: complete, label: Cité terminée (+2), type: bool }
+  - { key: special, label: Bonus des quartiers spéciaux, type: int, min: 0, default: 0 }
+score: "districts + 3 * five_colors + if(first_complete, 4, if(complete, 2, 0)) + special"
+checks:
+  - rule: "count_of(first_complete) <= 1"
+    message: Un seul joueur peut avoir terminé sa cité en premier.
+examples:
+  - name: Premier à finir contre cité plus chère
+    players: [Léa, Hugo, Inès]
+    rounds:
+      - players:
+          Léa: { districts: 25, five_colors: true, first_complete: true }
+          Hugo: { districts: 28, complete: true }
+          Inès: { districts: 21, special: 3 }
+    expect:
+      totals: { Léa: 32, Hugo: 30, Inès: 24 }
+      winners: [Léa]
+      finished: true
