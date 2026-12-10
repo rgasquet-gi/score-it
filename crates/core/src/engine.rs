@@ -17,7 +17,10 @@ pub struct Seat {
 
 impl Seat {
     pub fn new(name: impl Into<String>) -> Self {
-        Seat { name: name.into(), team: None }
+        Seat {
+            name: name.into(),
+            team: None,
+        }
     }
 }
 
@@ -76,7 +79,12 @@ struct RoundCtx<'a> {
 
 impl RoundCtx<'_> {
     fn round_input(&self, input: &InputDef) -> f64 {
-        self.entry.round.get(&input.key).copied().or(input.default).unwrap_or(0.0)
+        self.entry
+            .round
+            .get(&input.key)
+            .copied()
+            .or(input.default)
+            .unwrap_or(0.0)
     }
 
     fn player(&self, p: usize) -> PlayerScope<'_> {
@@ -145,9 +153,9 @@ impl Scope for RoundCtx<'_> {
 
     fn aggregate(&self, kind: Aggregate, arg: &Expr) -> Result<Value, ExprError> {
         match kind {
-            Aggregate::OthersSum | Aggregate::OthersMin | Aggregate::OthersMax => {
-                Err(ExprError::AggregateUnavailable(format!("{kind:?} outside a player formula")))
-            }
+            Aggregate::OthersSum | Aggregate::OthersMin | Aggregate::OthersMax => Err(
+                ExprError::AggregateUnavailable(format!("{kind:?} outside a player formula")),
+            ),
             _ => self.aggregate_over(kind, arg, None),
         }
     }
@@ -163,7 +171,11 @@ impl Scope for PlayerScope<'_> {
         let ctx = self.ctx;
         let seat = &ctx.seats[self.p];
         match name {
-            "total" => return Some(Value::Num(ctx.totals_before.get(self.p).copied().unwrap_or(0.0))),
+            "total" => {
+                return Some(Value::Num(
+                    ctx.totals_before.get(self.p).copied().unwrap_or(0.0),
+                ))
+            }
             "team" => return Some(Value::Num(f64::from(seat.team.unwrap_or(0)))),
             "position" => return Some(Value::Num((self.p + 1) as f64)),
             _ => {}
@@ -203,8 +215,11 @@ impl Scope for PlayerScope<'_> {
     }
 
     fn aggregate(&self, kind: Aggregate, arg: &Expr) -> Result<Value, ExprError> {
-        let skip = matches!(kind, Aggregate::OthersSum | Aggregate::OthersMin | Aggregate::OthersMax)
-            .then_some(self.p);
+        let skip = matches!(
+            kind,
+            Aggregate::OthersSum | Aggregate::OthersMin | Aggregate::OthersMax
+        )
+        .then_some(self.p);
         self.ctx.aggregate_over(kind, arg, skip)
     }
 }
@@ -273,7 +288,12 @@ impl Game {
             for seat in seats {
                 match seat.team {
                     Some(t) if t >= 1 && t <= count => {}
-                    _ => return Err(EngineError::Input(format!("{} n'a pas d'équipe", seat.name))),
+                    _ => {
+                        return Err(EngineError::Input(format!(
+                            "{} n'a pas d'équipe",
+                            seat.name
+                        )))
+                    }
                 }
             }
         }
@@ -282,7 +302,9 @@ impl Game {
 
     /// Whether an input is asked in this round.
     pub fn is_visible(&self, key: &str, seats: &[Seat], round_no: u32, entry: &RoundEntry) -> bool {
-        let Some(cond) = self.show_if.get(key) else { return true };
+        let Some(cond) = self.show_if.get(key) else {
+            return true;
+        };
         let totals = vec![0.0; seats.len()];
         let ctx = RoundCtx {
             game: self,
@@ -319,7 +341,9 @@ impl Game {
             InputKind::Choice if !input.options.iter().any(|o| (o.value - v).abs() < 1e-9) => {
                 bad("choix inconnu".into())
             }
-            InputKind::Player if v < 0.0 || v as usize >= seats.len() => bad("joueur inconnu".into()),
+            InputKind::Player if v < 0.0 || v as usize >= seats.len() => {
+                bad("joueur inconnu".into())
+            }
             InputKind::Team => {
                 let count = self.def.teams.as_ref().map_or(0, |t| t.count);
                 if v < 1.0 || v > f64::from(count) {
@@ -332,7 +356,12 @@ impl Game {
     }
 
     /// Validates the values of a round, as the interface would before saving.
-    pub fn check_entry(&self, seats: &[Seat], round_no: u32, entry: &RoundEntry) -> Result<(), EngineError> {
+    pub fn check_entry(
+        &self,
+        seats: &[Seat],
+        round_no: u32,
+        entry: &RoundEntry,
+    ) -> Result<(), EngineError> {
         for input in &self.def.round_inputs {
             let visible = self.is_visible(&input.key, seats, round_no, entry);
             match entry.round.get(&input.key) {
@@ -340,9 +369,15 @@ impl Game {
                 None if visible
                     && !input.optional
                     && input.default.is_none()
-                    && matches!(input.kind, InputKind::Player | InputKind::Team | InputKind::Choice) =>
+                    && matches!(
+                        input.kind,
+                        InputKind::Player | InputKind::Team | InputKind::Choice
+                    ) =>
                 {
-                    return Err(EngineError::Input(format!("{} : à renseigner", input.label)));
+                    return Err(EngineError::Input(format!(
+                        "{} : à renseigner",
+                        input.label
+                    )));
                 }
                 None => {}
             }
@@ -420,7 +455,11 @@ impl Game {
     }
 
     /// Replays every round and returns totals, ranks and winners.
-    pub fn standings(&self, seats: &[Seat], entries: &[RoundEntry]) -> Result<Standing, EngineError> {
+    pub fn standings(
+        &self,
+        seats: &[Seat],
+        entries: &[RoundEntry],
+    ) -> Result<Standing, EngineError> {
         self.check_seats(seats)?;
         let mut totals = vec![0.0; seats.len()];
         let mut rounds = Vec::with_capacity(entries.len());
@@ -436,7 +475,11 @@ impl Game {
         let mut finished = self.def.rounds.max.is_some_and(|m| played >= m as usize);
         if let Some(e) = &self.end_when {
             if played > 0 {
-                let scope = GameScope { players: seats.len(), rounds: played, totals: totals.clone() };
+                let scope = GameScope {
+                    players: seats.len(),
+                    rounds: played,
+                    totals: totals.clone(),
+                };
                 finished |= e.eval_bool(&scope)?;
             }
         }
@@ -444,13 +487,24 @@ impl Game {
         let outcome = rounds.last().and_then(|r| r.outcome);
         let (ranks, winners) = if self.def.mode == Mode::Cooperative {
             let won = outcome == Some(true);
-            (vec![1; seats.len()], if won { (0..seats.len()).collect() } else { Vec::new() })
+            (
+                vec![1; seats.len()],
+                if won {
+                    (0..seats.len()).collect()
+                } else {
+                    Vec::new()
+                },
+            )
         } else {
             let (ranks, mut winners) = rank(&totals, self.def.winner);
             if let Some(cond) = &self.win_if {
                 let mut kept = Vec::new();
                 for &w in &winners {
-                    let scope = WinScope { total: totals[w], players: seats.len(), rounds: played };
+                    let scope = WinScope {
+                        total: totals[w],
+                        players: seats.len(),
+                        rounds: played,
+                    };
                     if cond.eval_bool(&scope)? {
                         kept.push(w);
                     }
@@ -460,7 +514,14 @@ impl Game {
             (ranks, winners)
         };
 
-        Ok(Standing { rounds, totals, ranks, winners, finished, outcome })
+        Ok(Standing {
+            rounds,
+            totals,
+            ranks,
+            winners,
+            finished,
+            outcome,
+        })
     }
 }
 
@@ -477,7 +538,12 @@ pub fn rank(totals: &[f64], rule: WinnerRule) -> (Vec<u32>, Vec<usize>) {
     let winners = if totals.is_empty() {
         Vec::new()
     } else {
-        ranks.iter().enumerate().filter(|(_, &r)| r == 1).map(|(i, _)| i).collect()
+        ranks
+            .iter()
+            .enumerate()
+            .filter(|(_, &r)| r == 1)
+            .map(|(i, _)| i)
+            .collect()
     };
     (ranks, winners)
 }
@@ -503,7 +569,10 @@ mod tests {
     fn entry(points: &[f64]) -> RoundEntry {
         RoundEntry {
             round: BTreeMap::new(),
-            players: points.iter().map(|p| BTreeMap::from([("points".to_string(), *p)])).collect(),
+            players: points
+                .iter()
+                .map(|p| BTreeMap::from([("points".to_string(), *p)]))
+                .collect(),
         }
     }
 
@@ -521,7 +590,12 @@ score: "points"
     #[test]
     fn totals_accumulate_and_end_condition_triggers() {
         let g = Game::from_yaml(SUM_GAME).unwrap();
-        let s = g.standings(&seats(3), &[entry(&[40.0, 10.0, 60.0]), entry(&[30.0, 5.0, 45.0])]).unwrap();
+        let s = g
+            .standings(
+                &seats(3),
+                &[entry(&[40.0, 10.0, 60.0]), entry(&[30.0, 5.0, 45.0])],
+            )
+            .unwrap();
         assert_eq!(s.totals, vec![70.0, 15.0, 105.0]);
         assert_eq!(s.winners, vec![1]);
         assert!(s.finished);
@@ -530,7 +604,9 @@ score: "points"
     #[test]
     fn rejects_out_of_range_values_and_seat_counts() {
         let g = Game::from_yaml(SUM_GAME).unwrap();
-        assert!(g.standings(&seats(3), &[entry(&[400.0, 1.0, 1.0])]).is_err());
+        assert!(g
+            .standings(&seats(3), &[entry(&[400.0, 1.0, 1.0])])
+            .is_err());
         assert!(g.standings(&seats(3), &[entry(&[1.5, 1.0, 1.0])]).is_err());
         assert!(g.standings(&seats(5), &[]).is_err());
     }
@@ -546,7 +622,9 @@ player_inputs:
 score: "points - others_min(points) + sum_of(points) * 0"
 "#;
         let g = Game::from_yaml(yaml).unwrap();
-        let r = g.score_round(&seats(3), 1, &[0.0; 3], &entry(&[5.0, 2.0, 9.0])).unwrap();
+        let r = g
+            .score_round(&seats(3), 1, &[0.0; 3], &entry(&[5.0, 2.0, 9.0]))
+            .unwrap();
         assert_eq!(r.scores, vec![3.0, -3.0, 7.0]);
     }
 }

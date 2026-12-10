@@ -23,7 +23,10 @@ impl Game {
             .players
             .iter()
             .enumerate()
-            .map(|(i, name)| Seat { name: name.clone(), team: ex.teams.get(i).copied() })
+            .map(|(i, name)| Seat {
+                name: name.clone(),
+                team: ex.teams.get(i).copied(),
+            })
             .collect();
         let seat_index = |name: &str| {
             ex.players
@@ -45,8 +48,11 @@ impl Game {
                     .find(|i| &i.key == key)
                     .ok_or_else(|| format!("round {}: unknown round input `{key}`", r + 1))?;
                 let v = match (input.kind, value) {
-                    (InputKind::Player, serde_norway::Value::String(name)) => seat_index(name)? as f64,
-                    (_, v) => number(v).ok_or_else(|| format!("round {}: `{key}` is not a number", r + 1))?,
+                    (InputKind::Player, serde_norway::Value::String(name)) => {
+                        seat_index(name)? as f64
+                    }
+                    (_, v) => number(v)
+                        .ok_or_else(|| format!("round {}: `{key}` is not a number", r + 1))?,
                 };
                 entry.round.insert(key.clone(), v);
             }
@@ -66,13 +72,18 @@ impl Game {
     /// Replays one example and compares the result with its expectation.
     pub fn run_example(&self, ex: &Example) -> Result<(), String> {
         let (seats, entries) = self.example_entries(ex)?;
-        let s = self.standings(&seats, &entries).map_err(|e| e.to_string())?;
+        let s = self
+            .standings(&seats, &entries)
+            .map_err(|e| e.to_string())?;
         let mut problems = Vec::new();
         for (name, expected) in &ex.expect.totals {
             let p = ex.players.iter().position(|n| n == name);
             match p {
                 Some(p) if (s.totals[p] - expected).abs() < 1e-6 => {}
-                Some(p) => problems.push(format!("{name}: total {} (expected {expected})", s.totals[p])),
+                Some(p) => problems.push(format!(
+                    "{name}: total {} (expected {expected})",
+                    s.totals[p]
+                )),
                 None => problems.push(format!("unknown player `{name}` in expect.totals")),
             }
         }

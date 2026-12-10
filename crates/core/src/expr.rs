@@ -134,7 +134,11 @@ pub enum ExprError {
     #[error("unknown function `{0}`")]
     UnknownFunction(String),
     #[error("function `{name}` expects {expected} argument(s), got {got}")]
-    Arity { name: String, expected: String, got: usize },
+    Arity {
+        name: String,
+        expected: String,
+        got: usize,
+    },
     #[error("division by zero")]
     DivisionByZero,
     #[error("`pick` index {0} is out of range")]
@@ -227,7 +231,10 @@ fn lex(src: &str) -> Result<Vec<(usize, Tok)>, ExprError> {
             ')' => Tok::RParen,
             ',' => Tok::Comma,
             _ => {
-                return Err(ExprError::Syntax { pos: start, msg: format!("unexpected character `{c}`") })
+                return Err(ExprError::Syntax {
+                    pos: start,
+                    msg: format!("unexpected character `{c}`"),
+                })
             }
         };
         out.push((start, tok));
@@ -256,7 +263,10 @@ impl Parser {
     }
 
     fn err<T>(&self, msg: impl Into<String>) -> Result<T, ExprError> {
-        Err(ExprError::Syntax { pos: self.here(), msg: msg.into() })
+        Err(ExprError::Syntax {
+            pos: self.here(),
+            msg: msg.into(),
+        })
     }
 
     fn is_word(&self, word: &str) -> bool {
@@ -398,7 +408,11 @@ impl Expr {
     /// Parses an expression and checks function names and arities.
     pub fn parse(src: &str) -> Result<Expr, ExprError> {
         let toks = lex(src)?;
-        let mut p = Parser { toks, pos: 0, len: src.len() };
+        let mut p = Parser {
+            toks,
+            pos: 0,
+            len: src.len(),
+        };
         let e = p.or()?;
         if p.pos != p.toks.len() {
             return p.err("unexpected trailing input");
@@ -480,17 +494,17 @@ impl Expr {
         match self {
             Expr::Num(n) => Ok(Value::Num(*n)),
             Expr::Bool(b) => Ok(Value::Bool(*b)),
-            Expr::Var(name) => {
-                scope.var(name).ok_or_else(|| ExprError::UnknownVariable(name.clone()))
-            }
+            Expr::Var(name) => scope
+                .var(name)
+                .ok_or_else(|| ExprError::UnknownVariable(name.clone())),
             Expr::Unary(UnOp::Neg, e) => Ok(Value::Num(-e.eval(scope)?.as_num())),
             Expr::Unary(UnOp::Not, e) => Ok(Value::Bool(!e.eval(scope)?.as_bool())),
-            Expr::Binary(BinOp::And, l, r) => {
-                Ok(Value::Bool(l.eval(scope)?.as_bool() && r.eval(scope)?.as_bool()))
-            }
-            Expr::Binary(BinOp::Or, l, r) => {
-                Ok(Value::Bool(l.eval(scope)?.as_bool() || r.eval(scope)?.as_bool()))
-            }
+            Expr::Binary(BinOp::And, l, r) => Ok(Value::Bool(
+                l.eval(scope)?.as_bool() && r.eval(scope)?.as_bool(),
+            )),
+            Expr::Binary(BinOp::Or, l, r) => Ok(Value::Bool(
+                l.eval(scope)?.as_bool() || r.eval(scope)?.as_bool(),
+            )),
             Expr::Binary(op, l, r) => {
                 let a = l.eval(scope)?;
                 let b = r.eval(scope)?;
@@ -545,7 +559,11 @@ fn call(name: &str, args: &[Expr], scope: &dyn Scope) -> Result<Value, ExprError
             let mut acc = num(0)?;
             for i in 1..args.len() {
                 let v = num(i)?;
-                acc = if name == "min" { acc.min(v) } else { acc.max(v) };
+                acc = if name == "min" {
+                    acc.min(v)
+                } else {
+                    acc.max(v)
+                };
             }
             Value::Num(acc)
         }
@@ -645,17 +663,26 @@ mod tests {
     #[test]
     fn variables_and_booleans() {
         assert_eq!(eval("points / 2").unwrap(), Value::Num(21.0));
-        assert_eq!(eval("is_taker and players == 4").unwrap(), Value::Bool(true));
+        assert_eq!(
+            eval("is_taker and players == 4").unwrap(),
+            Value::Bool(true)
+        );
         assert_eq!(eval("not is_taker or false").unwrap(), Value::Bool(false));
         assert_eq!(eval("is_taker * 10").unwrap(), Value::Num(10.0));
-        assert_eq!(eval("!is_taker || points >= 42").unwrap(), Value::Bool(true));
+        assert_eq!(
+            eval("!is_taker || points >= 42").unwrap(),
+            Value::Bool(true)
+        );
     }
 
     #[test]
     fn functions() {
         assert_eq!(eval("if(points > 40, 1, 2)").unwrap(), Value::Num(1.0));
         assert_eq!(eval("min(3, 1, 2) + max(3, 9)").unwrap(), Value::Num(10.0));
-        assert_eq!(eval("abs(-5) + floor(2.7) + ceil(2.1) + round(2.5)").unwrap(), Value::Num(13.0));
+        assert_eq!(
+            eval("abs(-5) + floor(2.7) + ceil(2.1) + round(2.5)").unwrap(),
+            Value::Num(13.0)
+        );
         assert_eq!(eval("clamp(150, 0, 100)").unwrap(), Value::Num(100.0));
         assert_eq!(eval("pick(2, 56, 51, 41, 36)").unwrap(), Value::Num(41.0));
     }
@@ -668,19 +695,37 @@ mod tests {
 
     #[test]
     fn errors_are_reported() {
-        assert_eq!(eval("unknown + 1"), Err(ExprError::UnknownVariable("unknown".into())));
+        assert_eq!(
+            eval("unknown + 1"),
+            Err(ExprError::UnknownVariable("unknown".into()))
+        );
         assert_eq!(eval("1 / zero"), Err(ExprError::DivisionByZero));
         assert_eq!(eval("pick(9, 1, 2)"), Err(ExprError::PickOutOfRange(9)));
         assert!(matches!(Expr::parse("1 +"), Err(ExprError::Syntax { .. })));
-        assert!(matches!(Expr::parse("(1 + 2"), Err(ExprError::Syntax { .. })));
-        assert!(matches!(Expr::parse("1 $ 2"), Err(ExprError::Syntax { .. })));
-        assert_eq!(Expr::parse("frobnicate(1)"), Err(ExprError::UnknownFunction("frobnicate".into())));
-        assert!(matches!(Expr::parse("if(1, 2)"), Err(ExprError::Arity { .. })));
+        assert!(matches!(
+            Expr::parse("(1 + 2"),
+            Err(ExprError::Syntax { .. })
+        ));
+        assert!(matches!(
+            Expr::parse("1 $ 2"),
+            Err(ExprError::Syntax { .. })
+        ));
+        assert_eq!(
+            Expr::parse("frobnicate(1)"),
+            Err(ExprError::UnknownFunction("frobnicate".into()))
+        );
+        assert!(matches!(
+            Expr::parse("if(1, 2)"),
+            Err(ExprError::Arity { .. })
+        ));
     }
 
     #[test]
     fn aggregates_need_a_player_scope() {
-        assert!(matches!(eval("sum_of(points)"), Err(ExprError::AggregateUnavailable(_))));
+        assert!(matches!(
+            eval("sum_of(points)"),
+            Err(ExprError::AggregateUnavailable(_))
+        ));
         assert!(Expr::parse("others_min(points)").unwrap().uses_aggregates());
     }
 
