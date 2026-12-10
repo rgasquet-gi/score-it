@@ -47,7 +47,7 @@ jobs:
             | kubeconform -strict -summary -kubernetes-version 1.31.0 "${schemas[@]}"
           echo "::endgroup::"
           echo "::group::RKE2"
-          render --set ingress.enabled=true --set ingress.className=nginx --set networkPolicy.ingressNamespaceSelector.kubernetes\\.io/metadata\\.name=kube-system \
+          render --set ingress.enabled=true --set ingress.className=nginx --set networkPolicy.ingressNamespaceSelector.matchLabels.kubernetes\\.io/metadata\\.name=kube-system \
             | kubeconform -strict -summary -kubernetes-version 1.31.0 "${schemas[@]}"
           echo "::endgroup::"
           echo "::group::OpenShift"
