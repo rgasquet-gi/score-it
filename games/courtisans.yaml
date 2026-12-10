@@ -1,0 +1,25 @@
+slug: courtisans
+name: Courtisans
+category: Cartes
+description: Faites entrer en grâce les familles de votre choix à la table de la Reine.
+tags: [cartes, bluff]
+players: { min: 2, max: 5 }
+rounds:
+  label: Décompte final
+  max: 1
+player_inputs:
+  - key: points
+    label: Points de votre domaine
+    type: int
+    steps: [1, 5]
+score: "points"
+help: Une carte vaut +1 si sa famille est en grâce, −1 si elle est en disgrâce ; un noble compte double.
+examples:
+  - name: Décompte final
+    players: [Léa, Hugo, Inès]
+    rounds:
+      - players: { Léa: { points: 7 }, Hugo: { points: 9 }, Inès: { points: -2 } }
+    expect:
+      totals: { Léa: 7, Hugo: 9, Inès: -2 }
+      winners: [Hugo]
+      finished: true
