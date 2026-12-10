@@ -103,15 +103,34 @@ async fn run() -> Result<(), String> {
     .map_err(|e| e.to_string())
 }
 
-/// Calls `/healthz` on the local server; exit code 0 when healthy.
+/// Calls `/healthz` on the local server (or `HEALTHCHECK_URL`, a plain
+/// `http://host:port/path`); exit code 0 when it answers 200.
 async fn healthcheck() -> i32 {
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
-    let addr = std::env::var("LEPTOS_SITE_ADDR").unwrap_or_else(|_| "127.0.0.1:8080".into());
-    let port = addr.rsplit(':').next().unwrap_or("8080").to_string();
+    let url = std::env::var("HEALTHCHECK_URL").unwrap_or_else(|_| {
+        let addr = std::env::var("LEPTOS_SITE_ADDR").unwrap_or_else(|_| "127.0.0.1:8080".into());
+        let port = addr.rsplit(':').next().unwrap_or("8080").to_string();
+        format!("http://127.0.0.1:{port}/healthz")
+    });
+    let Some(rest) = url.strip_prefix("http://") else {
+        return 2;
+    };
+    let (host_port, path) = rest
+        .split_once('/')
+        .map_or((rest, "/".to_string()), |(h, p)| (h, format!("/{p}")));
+    let host_port = if host_port.contains(':') {
+        host_port.to_string()
+    } else {
+        format!("{host_port}:80")
+    };
+    let host = host_port
+        .rsplit_once(':')
+        .map_or(host_port.as_str(), |(h, _)| h)
+        .to_string();
     let check = async {
-        let mut s = tokio::net::TcpStream::connect(format!("127.0.0.1:{port}")).await?;
-        s.write_all(b"GET /healthz HTTP/1.0\r\nHost: localhost\r\n\r\n")
-            .await?;
+        let mut s = tokio::net::TcpStream::connect(&host_port).await?;
+        let req = format!("GET {path} HTTP/1.0\r\nHost: {host}\r\n\r\n");
+        s.write_all(req.as_bytes()).await?;
         let mut buf = Vec::new();
         s.read_to_end(&mut buf).await?;
         Ok::<bool, std::io::Error>(
