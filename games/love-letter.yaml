@@ -8,7 +8,7 @@ rounds:
   label: Manche
   end_when: "max_total >= pick(players - 2, 6, 5, 4, 3, 3)"
 round_inputs:
-  - { key: winner, label: Qui remporte la manche ?, type: player }
+  - { key: winner, label: "Qui remporte la manche ?", type: player }
 score: "if(is_winner, 1, 0)"
 help: "Jetons pour gagner : 6 à 2 joueurs, 5 à 3, 4 à 4, 3 à 5 ou 6 (édition 2019)."
 examples:
