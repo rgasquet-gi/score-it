@@ -182,3 +182,11 @@ pub struct AdminStats {
 pub const AVATARS: &[&str] = &[
     "dice", "meeple", "pawn", "card", "crown", "star", "rocket", "cat",
 ];
+
+/// Information about the instance, shown in the interface.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct AppInfo {
+    /// The official brand assets are available under /branding.
+    pub branding: bool,
+    pub version: String,
+}

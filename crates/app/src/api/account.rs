@@ -1,12 +1,22 @@
 // SPDX-License-Identifier: Apache-2.0
 //! Sign-up, sign-in, profile and account deletion.
 
-use crate::model::Me;
+use crate::model::{AppInfo, Me};
 use chrono::NaiveDate;
 use leptos::prelude::*;
 
 #[cfg(feature = "ssr")]
 use crate::backend::{auth, db_error, state, user_error};
+
+/// Instance information: brand assets and version.
+#[server(endpoint = "get_app_info")]
+pub async fn get_app_info() -> Result<AppInfo, ServerFnError> {
+    let state = state()?;
+    Ok(AppInfo {
+        branding: state.settings.branding,
+        version: env!("CARGO_PKG_VERSION").to_string(),
+    })
+}
 
 /// The signed-in user, if any.
 #[server(endpoint = "get_me")]
