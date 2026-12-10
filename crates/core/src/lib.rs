@@ -2,3 +2,4 @@
 //! Score It game engine.
 
 pub mod expr;
+pub mod game;
