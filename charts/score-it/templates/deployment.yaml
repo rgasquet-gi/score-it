@@ -1,0 +1,144 @@
+{{- $fullname := include "score-it.fullname" . -}}
+{{- $hasGames := gt (len .Values.games.files) 0 -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $fullname }}
+  labels:
+    {{- include "score-it.labels" . | nindent 4 }}
+    app.kubernetes.io/component: web
+spec:
+  {{- if not .Values.autoscaling.enabled }}
+  replicas: {{ .Values.replicaCount }}
+  {{- end }}
+  selector:
+    matchLabels:
+      {{- include "score-it.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      annotations:
+        {{- with .Values.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      labels:
+        {{- include "score-it.selectorLabels" . | nindent 8 }}
+        {{- with .Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      serviceAccountName: {{ include "score-it.serviceAccountName" . }}
+      automountServiceAccountToken: false
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        {{- include "score-it.podSecurityContext" (dict "root" . "uid" 65532 "override" .Values.podSecurityContext) | nindent 8 }}
+      containers:
+        - name: score-it
+          image: {{ include "score-it.image" . | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            {{- include "score-it.containerSecurityContext" .Values.securityContext | nindent 12 }}
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          env:
+            - name: LEPTOS_SITE_ADDR
+              value: "0.0.0.0:8080"
+            - name: PUBLIC_URL
+              value: {{ .Values.publicUrl | quote }}
+            - name: TRUST_PROXY
+              value: {{ .Values.trustProxy | quote }}
+            {{- if .Values.postgresql.enabled }}
+            - name: DB_HOST
+              value: {{ include "score-it.dbName" . }}
+            - name: DB_PORT
+              value: "5432"
+            - name: DB_USER
+              value: {{ .Values.postgresql.auth.username | quote }}
+            - name: DB_NAME
+              value: {{ .Values.postgresql.auth.database | quote }}
+            - name: DB_SSLMODE
+              value: disable
+            {{- else }}
+            - name: DB_HOST
+              value: {{ required "externalDatabase.host is required when postgresql.enabled is false" .Values.externalDatabase.host | quote }}
+            - name: DB_PORT
+              value: {{ .Values.externalDatabase.port | quote }}
+            - name: DB_USER
+              value: {{ .Values.externalDatabase.username | quote }}
+            - name: DB_NAME
+              value: {{ .Values.externalDatabase.database | quote }}
+            - name: DB_SSLMODE
+              value: {{ .Values.externalDatabase.sslmode | quote }}
+            {{- end }}
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "score-it.dbSecretName" . }}
+                  key: password
+            {{- if or .Values.smtp.url .Values.smtp.existingSecret }}
+            - name: SMTP_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ default (printf "%s-smtp" $fullname) .Values.smtp.existingSecret }}
+                  key: url
+            - name: MAIL_FROM
+              value: {{ required "smtp.from is required with smtp" .Values.smtp.from | quote }}
+            {{- end }}
+            {{- if $hasGames }}
+            - name: GAMES_DIR
+              value: {{ if .Values.games.replaceCatalog }}"/app/games-custom"{{ else }}"/app/games:/app/games-custom"{{ end }}
+            {{- end }}
+            {{- with .Values.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 10
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 3
+            failureThreshold: 40
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            {{- if $hasGames }}
+            - name: games
+              mountPath: /app/games-custom
+              readOnly: true
+            {{- end }}
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 16Mi
+        {{- if $hasGames }}
+        - name: games
+          configMap:
+            name: {{ $fullname }}-games
+        {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
