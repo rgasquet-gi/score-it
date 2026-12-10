@@ -1,0 +1,20 @@
+slug: exploding-kittens
+name: Exploding Kittens
+category: Ambiance
+description: Évitez de piocher le chaton explosif — le dernier survivant gagne.
+tags: [cartes, ambiance, élimination]
+players: { min: 2, max: 5 }
+rounds:
+  label: Partie
+  max: 1
+round_inputs:
+  - { key: winner, label: Dernier survivant, type: player }
+score: "if(is_winner, 1, 0)"
+examples:
+  - name: Un seul survivant
+    players: [Léa, Hugo, Inès]
+    rounds:
+      - round: { winner: Inès }
+    expect:
+      winners: [Inès]
+      finished: true
