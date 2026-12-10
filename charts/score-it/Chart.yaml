@@ -1,0 +1,15 @@
+apiVersion: v2
+name: score-it
+description: Score It — mobile-first board game score keeper
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+kubeVersion: ">=1.25.0-0"
+home: https://rgasquet-gi.github.io/score-it/
+sources:
+  - https://github.com/rgasquet-gi/score-it
+icon: https://raw.githubusercontent.com/rgasquet-gi/score-it/main/branding/icon-192.png
+keywords: [board-games, scores, leptos, rust]
+annotations:
+  licenses: Apache-2.0
+  artifacthub.io/license: Apache-2.0
