@@ -50,10 +50,20 @@ pub struct GameDef {
     #[serde(default)]
     pub player_inputs: Vec<InputDef>,
     /// Named intermediate values computed once per round, in order.
-    #[serde(default, deserialize_with = "ordered_map", skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        deserialize_with = "ordered_map",
+        serialize_with = "ordered_map_out",
+        skip_serializing_if = "Vec::is_empty"
+    )]
     pub vars: Vec<(String, String)>,
     /// Named intermediate values computed for each player, in order.
-    #[serde(default, deserialize_with = "ordered_map", skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        deserialize_with = "ordered_map",
+        serialize_with = "ordered_map_out",
+        skip_serializing_if = "Vec::is_empty"
+    )]
     pub player_vars: Vec<(String, String)>,
     /// Points a player earns in a round.
     pub score: String,
@@ -244,7 +254,11 @@ where
                     serde_norway::Value::String(s) => s,
                     serde_norway::Value::Number(n) => n.to_string(),
                     serde_norway::Value::Bool(b) => b.to_string(),
-                    _ => return Err(serde::de::Error::custom(format!("`{k}` must be an expression"))),
+                    _ => {
+                        return Err(serde::de::Error::custom(format!(
+                            "`{k}` must be an expression"
+                        )))
+                    }
                 };
                 out.push((k, expr));
             }
@@ -252,6 +266,16 @@ where
         }
     }
     d.deserialize_map(V)
+}
+
+/// Serializes ordered pairs as a mapping, the shape `ordered_map` reads.
+fn ordered_map_out<S: serde::Serializer>(v: &[(String, String)], s: S) -> Result<S::Ok, S::Error> {
+    use serde::ser::SerializeMap;
+    let mut map = s.serialize_map(Some(v.len()))?;
+    for (k, e) in v {
+        map.serialize_entry(k, e)?;
+    }
+    map.end()
 }
 
 /// Problems found while loading a game file.
@@ -292,7 +316,8 @@ fn is_identifier(s: &str) -> bool {
 
 impl Game {
     pub fn from_yaml(src: &str) -> Result<Game, DefError> {
-        let def: GameDef = serde_norway::from_str(src).map_err(|e| DefError::Yaml(e.to_string()))?;
+        let def: GameDef =
+            serde_norway::from_str(src).map_err(|e| DefError::Yaml(e.to_string()))?;
         Game::new(def)
     }
 
@@ -302,16 +327,26 @@ impl Game {
             return invalid(format!("unsupported schema version {}", def.schema));
         }
         let slug_ok = !def.slug.is_empty()
-            && def.slug.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-');
+            && def
+                .slug
+                .chars()
+                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-');
         if !slug_ok {
-            return invalid(format!("slug `{}` must use a-z, 0-9 and `-` only", def.slug));
+            return invalid(format!(
+                "slug `{}` must use a-z, 0-9 and `-` only",
+                def.slug
+            ));
         }
         if def.players.min == 0 || def.players.min > def.players.max {
             return invalid("players.min must be at least 1 and not above players.max".into());
         }
         match (def.mode, &def.teams) {
-            (Mode::Teams, None) => return invalid("mode `teams` requires a `teams` section".into()),
-            (Mode::Teams, Some(t)) if t.count < 2 => return invalid("teams.count must be at least 2".into()),
+            (Mode::Teams, None) => {
+                return invalid("mode `teams` requires a `teams` section".into())
+            }
+            (Mode::Teams, Some(t)) if t.count < 2 => {
+                return invalid("teams.count must be at least 2".into())
+            }
             (Mode::Teams, Some(t)) if !t.names.is_empty() && t.names.len() != t.count as usize => {
                 return invalid("teams.names must list one name per team".into())
             }
@@ -326,7 +361,10 @@ impl Game {
 
         // Input keys: valid, unique, and coherent with their type.
         let mut keys = HashSet::new();
-        for (scope, inputs) in [("round_inputs", &def.round_inputs), ("player_inputs", &def.player_inputs)] {
+        for (scope, inputs) in [
+            ("round_inputs", &def.round_inputs),
+            ("player_inputs", &def.player_inputs),
+        ] {
             for input in inputs {
                 if !is_identifier(&input.key) {
                     return invalid(format!("{scope}: key `{}` must be snake_case", input.key));
@@ -337,8 +375,13 @@ impl Game {
                 if input.kind == InputKind::Choice && input.options.is_empty() {
                     return invalid(format!("choice input `{}` needs options", input.key));
                 }
-                if matches!(input.kind, InputKind::Player | InputKind::Team) && scope == "player_inputs" {
-                    return invalid(format!("`{}`: player and team inputs are round inputs", input.key));
+                if matches!(input.kind, InputKind::Player | InputKind::Team)
+                    && scope == "player_inputs"
+                {
+                    return invalid(format!(
+                        "`{}`: player and team inputs are round inputs",
+                        input.key
+                    ));
                 }
                 if input.kind == InputKind::Team && def.mode != Mode::Teams {
                     return invalid(format!("`{}`: team inputs need mode `teams`", input.key));
@@ -352,7 +395,10 @@ impl Game {
         }
 
         let parse = |field: &str, src: &str| {
-            Expr::parse(src).map_err(|source| DefError::Expr { field: field.to_string(), source })
+            Expr::parse(src).map_err(|source| DefError::Expr {
+                field: field.to_string(),
+                source,
+            })
         };
 
         // Names visible in each scope, built up in evaluation order.
@@ -449,7 +495,9 @@ impl Game {
                 let names: HashSet<String> = GAME_BUILTINS.iter().map(|s| s.to_string()).collect();
                 check("rounds.end_when", &e, &names)?;
                 if e.uses_aggregates() {
-                    return invalid("rounds.end_when cannot use aggregates; use max_total/min_total".into());
+                    return invalid(
+                        "rounds.end_when cannot use aggregates; use max_total/min_total".into(),
+                    );
                 }
                 Some(e)
             }
@@ -459,8 +507,10 @@ impl Game {
         let win_if = match &def.win_if {
             Some(src) => {
                 let e = parse("win_if", src)?;
-                let names: HashSet<String> =
-                    ["total", "players", "round"].iter().map(|s| s.to_string()).collect();
+                let names: HashSet<String> = ["total", "players", "round"]
+                    .iter()
+                    .map(|s| s.to_string())
+                    .collect();
                 check("win_if", &e, &names)?;
                 Some(e)
             }
@@ -476,7 +526,17 @@ impl Game {
             checks.push((e, c.message.clone()));
         }
 
-        Ok(Game { def, vars, player_vars, score, outcome, end_when, win_if, checks, show_if })
+        Ok(Game {
+            def,
+            vars,
+            player_vars,
+            score,
+            outcome,
+            end_when,
+            win_if,
+            checks,
+            show_if,
+        })
     }
 
     pub fn slug(&self) -> &str {
@@ -489,11 +549,17 @@ impl Game {
 
     /// Whether finished games of this kind update ELO ratings.
     pub fn rated(&self) -> bool {
-        self.def.rating.unwrap_or(self.def.mode != Mode::Cooperative)
+        self.def
+            .rating
+            .unwrap_or(self.def.mode != Mode::Cooperative)
     }
 
     pub fn input(&self, key: &str) -> Option<&InputDef> {
-        self.def.round_inputs.iter().chain(&self.def.player_inputs).find(|i| i.key == key)
+        self.def
+            .round_inputs
+            .iter()
+            .chain(&self.def.player_inputs)
+            .find(|i| i.key == key)
     }
 
     /// Label for a team number (1-based).
