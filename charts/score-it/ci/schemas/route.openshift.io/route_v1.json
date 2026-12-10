@@ -1,0 +1,52 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "Subset of OpenShift's route.openshift.io/v1 Route, for CI validation (fields used by the chart).",
+  "type": "object",
+  "required": ["apiVersion", "kind", "metadata", "spec"],
+  "properties": {
+    "apiVersion": { "const": "route.openshift.io/v1" },
+    "kind": { "const": "Route" },
+    "metadata": { "type": "object" },
+    "spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["to"],
+      "properties": {
+        "host": { "type": "string" },
+        "path": { "type": "string" },
+        "subdomain": { "type": "string" },
+        "to": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "name"],
+          "properties": {
+            "kind": { "enum": ["Service", ""] },
+            "name": { "type": "string" },
+            "weight": { "type": "integer", "minimum": 0, "maximum": 256 }
+          }
+        },
+        "port": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["targetPort"],
+          "properties": { "targetPort": { "type": ["string", "integer"] } }
+        },
+        "tls": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["termination"],
+          "properties": {
+            "termination": { "enum": ["edge", "passthrough", "reencrypt"] },
+            "insecureEdgeTerminationPolicy": { "enum": ["Allow", "None", "Redirect", ""] },
+            "certificate": { "type": "string" },
+            "key": { "type": "string" },
+            "caCertificate": { "type": "string" },
+            "destinationCACertificate": { "type": "string" }
+          }
+        },
+        "wildcardPolicy": { "enum": ["None", "Subdomain"] }
+      }
+    },
+    "status": { "type": "object" }
+  }
+}
