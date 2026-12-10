@@ -11,7 +11,7 @@ pub mod expr;
 pub mod game;
 
 pub use engine::{RoundEntry, RoundScore, Seat, Standing};
-pub use game::{DefError, Game, GameDef, InputDef, InputKind, Mode, WinnerRule};
+pub use game::{CheckDef, DefError, Game, GameDef, InputDef, InputKind, Mode, WinnerRule};
 
 use std::collections::BTreeMap;
 use std::path::Path;

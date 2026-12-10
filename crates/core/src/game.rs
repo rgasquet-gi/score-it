@@ -60,6 +60,14 @@ pub struct GameDef {
     /// Cooperative games: whether the table won, evaluated on the last round.
     #[serde(default)]
     pub outcome: Option<String>,
+    /// Extra condition a best-ranked player must meet to win (e.g. `total > 0`
+    /// when nobody wins if everybody scored zero).
+    #[serde(default)]
+    pub win_if: Option<String>,
+    /// Sanity checks on a round's values; a failing rule blocks the round
+    /// with its message (e.g. "the tricks must add up to the cards dealt").
+    #[serde(default)]
+    pub checks: Vec<CheckDef>,
     /// Tips shown while counting.
     #[serde(default)]
     pub help: Option<String>,
@@ -168,6 +176,14 @@ pub struct InputDef {
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
+pub struct CheckDef {
+    /// Must be true for the round to be accepted (round scope, aggregates allowed).
+    pub rule: String,
+    pub message: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
 pub struct ChoiceOption {
     pub value: f64,
     pub label: String,
@@ -263,6 +279,8 @@ pub struct Game {
     pub(crate) score: Expr,
     pub(crate) outcome: Option<Expr>,
     pub(crate) end_when: Option<Expr>,
+    pub(crate) win_if: Option<Expr>,
+    pub(crate) checks: Vec<(Expr, String)>,
     pub(crate) show_if: BTreeMap<String, Expr>,
 }
 
@@ -438,7 +456,27 @@ impl Game {
             None => None,
         };
 
-        Ok(Game { def, vars, player_vars, score, outcome, end_when, show_if })
+        let win_if = match &def.win_if {
+            Some(src) => {
+                let e = parse("win_if", src)?;
+                let names: HashSet<String> =
+                    ["total", "players", "round"].iter().map(|s| s.to_string()).collect();
+                check("win_if", &e, &names)?;
+                Some(e)
+            }
+            None => None,
+        };
+
+        let mut checks = Vec::new();
+        for (i, c) in def.checks.iter().enumerate() {
+            let field = format!("checks[{i}]");
+            let e = parse(&field, &c.rule)?;
+            let all: HashSet<String> = round_names.union(&player_names).cloned().collect();
+            check(&field, &e, &all)?;
+            checks.push((e, c.message.clone()));
+        }
+
+        Ok(Game { def, vars, player_vars, score, outcome, end_when, win_if, checks, show_if })
     }
 
     pub fn slug(&self) -> &str {
