@@ -1,0 +1,44 @@
+/* SPDX-License-Identifier: Apache-2.0 — Score It colours for the documentation. */
+:root {
+  --score-coral: #ff5e56;
+  --score-honey: #ffdb52;
+  --score-cherry: #c3413e;
+  --score-ink: #1f1a1c;
+}
+
+.light, .rust {
+  --links: #c3413e;
+  --sidebar-active: #c3413e;
+  --inline-code-color: #962d33;
+}
+
+.coal, .navy, .ayu {
+  --links: #ff8a84;
+  --sidebar-active: #ffdb52;
+}
+
+.menu-title {
+  font-weight: 800;
+}
+
+h1 {
+  font-weight: 800;
+}
+
+h1::after {
+  content: "";
+  display: block;
+  width: 64px;
+  height: 6px;
+  margin-top: 8px;
+  border-radius: 3px;
+  background: var(--score-coral);
+}
+
+blockquote {
+  border-inline-start-color: var(--score-honey);
+}
+
+table thead {
+  background: color-mix(in srgb, var(--score-honey) 35%, transparent);
+}
