@@ -1,0 +1,27 @@
+slug: galerapagos
+name: Galèrapagos
+category: Semi-coopératif
+description: Construisez un radeau pour quitter l'île — seuls les survivants gagnent.
+tags: [semi-coopératif, survie, trahison]
+players: { min: 3, max: 12 }
+rounds:
+  label: Partie
+  max: 1
+player_inputs:
+  - { key: survived, label: A quitté l'île vivant, type: bool }
+score: "if(survived, 1, 0)"
+win_if: "total > 0"
+examples:
+  - name: Deux survivants
+    players: [Léa, Hugo, Inès, Tom]
+    rounds:
+      - players: { Léa: { survived: true }, Hugo: { survived: false }, Inès: { survived: true }, Tom: { survived: false } }
+    expect:
+      winners: [Léa, Inès]
+      finished: true
+  - name: Personne ne survit
+    players: [Léa, Hugo, Inès]
+    rounds:
+      - players: {}
+    expect:
+      winners: []
