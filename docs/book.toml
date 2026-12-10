@@ -1,0 +1,21 @@
+[book]
+title = "Score It — documentation"
+authors = ["The Score It Authors"]
+language = "fr"
+src = "src"
+
+[output.html]
+site-url = "/score-it/"
+git-repository-url = "https://github.com/rgasquet-gi/score-it"
+edit-url-template = "https://github.com/rgasquet-gi/score-it/edit/main/docs/{path}"
+additional-css = ["theme/score-it.css"]
+default-theme = "light"
+preferred-dark-theme = "coal"
+no-section-label = true
+
+[output.html.fold]
+enable = true
+level = 1
+
+[output.html.search]
+enable = true
