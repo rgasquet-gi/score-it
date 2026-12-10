@@ -1,0 +1,47 @@
+slug: skyjo
+name: Skyjo
+category: Cartes
+description: Ayez le moins de points possible quand la partie s'arrête.
+tags: [cartes, famille, rapide]
+players: { min: 2, max: 8 }
+winner: lowest
+rounds:
+  label: Manche
+  end_when: "max_total >= 100"
+round_inputs:
+  - key: closer
+    label: Qui a retourné toutes ses cartes ?
+    type: player
+    optional: true
+    help: Ses points sont doublés s'il n'a pas strictement le plus petit score de la manche.
+player_inputs:
+  - key: points
+    label: Points de la manche
+    type: int
+    min: -24
+    max: 144
+    steps: [1, 5]
+score: "if(is_closer and points > 0 and points >= others_min(points), points * 2, points)"
+help: La partie s'arrête à la fin de la manche où un joueur atteint 100 points.
+examples:
+  - name: Le finisseur est doublé quand il n'a pas le plus petit score
+    players: [Léa, Hugo, Inès]
+    rounds:
+      - round: { closer: Léa }
+        players: { Léa: { points: 10 }, Hugo: { points: 25 }, Inès: { points: 30 } }
+      - round: { closer: Hugo }
+        players: { Léa: { points: 5 }, Hugo: { points: 12 }, Inès: { points: 40 } }
+      - round: { closer: Inès }
+        players: { Léa: { points: 20 }, Hugo: { points: 30 }, Inès: { points: 35 } }
+    expect:
+      totals: { Léa: 35, Hugo: 79, Inès: 140 }
+      winners: [Léa]
+      finished: true
+  - name: Un score négatif n'est jamais doublé
+    players: [Léa, Hugo]
+    rounds:
+      - round: { closer: Hugo }
+        players: { Léa: { points: -5 }, Hugo: { points: -2 } }
+    expect:
+      totals: { Léa: -5, Hugo: -2 }
+      finished: false
