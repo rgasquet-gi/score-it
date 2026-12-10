@@ -1,0 +1,26 @@
+slug: love-letter
+name: Love Letter
+category: Cartes
+description: Faites parvenir votre lettre à la princesse ; chaque manche gagnée rapporte un jeton de faveur.
+tags: [cartes, déduction, rapide]
+players: { min: 2, max: 6 }
+rounds:
+  label: Manche
+  end_when: "max_total >= pick(players - 2, 6, 5, 4, 3, 3)"
+round_inputs:
+  - { key: winner, label: Qui remporte la manche ?, type: player }
+score: "if(is_winner, 1, 0)"
+help: "Jetons pour gagner : 6 à 2 joueurs, 5 à 3, 4 à 4, 3 à 5 ou 6 (édition 2019)."
+examples:
+  - name: À 4 joueurs, il faut 4 jetons
+    players: [Léa, Hugo, Inès, Tom]
+    rounds:
+      - round: { winner: Léa }
+      - round: { winner: Léa }
+      - round: { winner: Hugo }
+      - round: { winner: Léa }
+      - round: { winner: Léa }
+    expect:
+      totals: { Léa: 4, Hugo: 1, Inès: 0, Tom: 0 }
+      winners: [Léa]
+      finished: true
