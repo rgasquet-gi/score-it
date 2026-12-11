@@ -305,6 +305,36 @@ pub async fn require_admin() -> Result<Me, ServerFnError> {
     Ok(me)
 }
 
+/// Deletes an account (GDPR erasure). Shared games stay for the other
+/// players: the user's seats become "Ancien joueur", and a game they
+/// organised passes to another registered player (or goes if there is none).
+pub async fn delete_user(db: &sqlx::PgPool, id: Uuid) -> Result<(), sqlx::Error> {
+    let mut tx = db.begin().await?;
+    sqlx::query(
+        "UPDATE matches m SET owner_id = ( \
+           SELECT p.user_id FROM match_players p \
+           WHERE p.match_id = m.id AND p.user_id IS NOT NULL AND p.user_id <> $1 \
+           ORDER BY p.seat LIMIT 1) \
+         WHERE m.owner_id = $1 AND EXISTS ( \
+           SELECT 1 FROM match_players p \
+           WHERE p.match_id = m.id AND p.user_id IS NOT NULL AND p.user_id <> $1)",
+    )
+    .bind(id)
+    .execute(&mut *tx)
+    .await?;
+    sqlx::query(
+        "UPDATE match_players SET user_id = NULL, guest_name = 'Ancien joueur' WHERE user_id = $1",
+    )
+    .bind(id)
+    .execute(&mut *tx)
+    .await?;
+    sqlx::query("DELETE FROM users WHERE id = $1")
+        .bind(id)
+        .execute(&mut *tx)
+        .await?;
+    tx.commit().await
+}
+
 /// Rejects the request when too many sign-ins failed recently.
 pub async fn check_rate_limit(
     state: &AppState,

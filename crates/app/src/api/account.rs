@@ -246,13 +246,10 @@ pub async fn delete_account(password: String) -> Result<(), ServerFnError> {
     if !auth::verify(&password, Some(&hash)).await {
         return Err(user_error("Mot de passe incorrect."));
     }
-    auth::end_session().await?;
-    sqlx::query("DELETE FROM users WHERE id = $1")
-        .bind(me.id)
-        .execute(&state.db)
+    auth::delete_user(&state.db, me.id)
         .await
         .map_err(db_error)?;
-    Ok(())
+    auth::end_session().await
 }
 
 /// RGPD: everything stored about the user, as JSON.
