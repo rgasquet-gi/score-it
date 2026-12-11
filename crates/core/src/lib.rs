@@ -49,8 +49,7 @@ impl Catalog {
         paths.sort();
         for path in paths {
             let file = path.display().to_string();
-            let loaded = std::fs::read_to_string(&path)
-                .map_err(|e| e.to_string())
+            let loaded = read_bounded(&path)
                 .and_then(|src| Game::from_yaml(&src).map_err(|e| e.to_string()));
             match loaded {
                 Ok(game) => {
@@ -124,4 +123,20 @@ pub fn fold(s: &str) -> String {
             other => other,
         })
         .collect()
+}
+
+/// Largest game file accepted; the biggest real one is a few kilobytes.
+pub const MAX_GAME_FILE: u64 = 256 * 1024;
+
+fn read_bounded(path: &Path) -> Result<String, String> {
+    use std::io::Read;
+    let file = std::fs::File::open(path).map_err(|e| e.to_string())?;
+    let mut src = String::new();
+    file.take(MAX_GAME_FILE + 1)
+        .read_to_string(&mut src)
+        .map_err(|e| e.to_string())?;
+    if src.len() as u64 > MAX_GAME_FILE {
+        return Err(format!("file larger than {} KiB", MAX_GAME_FILE / 1024));
+    }
+    Ok(src)
 }
