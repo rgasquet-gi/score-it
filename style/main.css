@@ -188,7 +188,7 @@ input, select {
 }
 input:focus, select:focus { border-color: var(--coral); outline: none; }
 .check { display: flex; gap: 10px; align-items: flex-start; font-size: 0.9375rem; }
-.check input { min-height: auto; width: 22px; height: 22px; accent-color: var(--coral); }
+.check input { flex: none; min-height: auto; width: 22px; height: 22px; accent-color: var(--coral); }
 
 .search {
   display: flex; align-items: center; gap: 10px;
@@ -455,3 +455,24 @@ tr.editing { background: color-mix(in srgb, var(--honey) 35%, transparent); }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+/* Legal pages and links */
+.legal-links {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px;
+  margin: 32px 0 8px; font-size: 0.8125rem;
+}
+.legal-links a { color: var(--muted); text-decoration: none; }
+.legal-links a:hover { text-decoration: underline; }
+.legal { line-height: 1.6; }
+.legal h2 { font-size: 1.0625rem; margin: 24px 0 8px; }
+.legal ul { padding-left: 20px; }
+.legal .todo { color: var(--cherry); font-style: italic; }
+.legal .muted { color: var(--muted); font-size: 0.875rem; }
+.legal-data { display: grid; gap: 10px; margin: 12px 0; }
+.legal-data dl { margin: 0; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.legal-data dt { font-weight: 600; margin-bottom: 6px; }
+.legal-data dd { margin: 2px 0 0; font-size: 0.875rem; }
+.legal-data dd span { color: var(--muted); }
+.legal-data dd span::after { content: "\00a0: "; }
+.legal code { font-size: 0.875em; }
+.check a { color: inherit; }

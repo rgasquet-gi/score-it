@@ -60,6 +60,13 @@ async fn run() -> Result<(), String> {
         .await
         .map_err(|e| format!("database migration failed: {e}"))?;
 
+    let missing = cfg.legal.missing();
+    if !missing.is_empty() {
+        tracing::warn!(
+            "legal pages incomplete (French law requires them in production), set: {}",
+            missing.join(", ")
+        );
+    }
     let (catalog, errors) = catalog::load(&cfg.games_dir)?;
     tracing::info!(games = catalog.len(), dir = %cfg.games_dir.display(), "game catalog loaded");
     let state = AppState {
@@ -71,7 +78,7 @@ async fn run() -> Result<(), String> {
     catalog::watch(state.clone(), cfg.games_dir.clone());
     // Computed now so the first unknown-account sign-in is not slower.
     tokio::task::spawn_blocking(app::backend::auth::dummy_hash);
-    tokio::spawn(housekeeping(db.clone()));
+    tokio::spawn(housekeeping(state.clone()));
 
     let routes = generate_route_list(App);
     let mut router = Router::new()
@@ -175,8 +182,10 @@ async fn readyz(
     }
 }
 
-/// Removes expired sessions, reset links and old sign-in attempts.
-async fn housekeeping(db: sqlx::PgPool) {
+/// Removes expired sessions, reset links and old sign-in attempts, and
+/// applies the retention period of inactive accounts.
+async fn housekeeping(state: AppState) {
+    let db = state.db.clone();
     let mut tick = tokio::time::interval(std::time::Duration::from_secs(3600));
     loop {
         tick.tick().await;
@@ -189,6 +198,7 @@ async fn housekeeping(db: sqlx::PgPool) {
                 tracing::warn!(error = %e, "housekeeping failed");
             }
         }
+        app::backend::legal::enforce_retention(&state).await;
     }
 }
 

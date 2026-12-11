@@ -201,4 +201,100 @@ pub struct AppInfo {
     /// The official brand assets are available under /branding.
     pub branding: bool,
     pub version: String,
+    /// Minimum age declared at sign-up; 0 for none.
+    pub min_age: u8,
+}
+
+/// Who runs the instance, as required by French law (LCEN art. 6-III) and
+/// the GDPR (art. 13). Everything comes from the operator's configuration.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Legal {
+    /// Public address of the instance.
+    pub site_url: String,
+    /// A company (shows its registration details) rather than an individual.
+    pub publisher_is_company: bool,
+    pub publisher_name: Option<String>,
+    pub publisher_address: Option<String>,
+    pub publisher_email: Option<String>,
+    pub publisher_phone: Option<String>,
+    /// Legal form and share capital, e.g. "SAS au capital de 1 000 €".
+    pub company_form: Option<String>,
+    /// SIREN / RCS registration.
+    pub company_registration: Option<String>,
+    pub company_vat: Option<String>,
+    /// Director of publication.
+    pub director: Option<String>,
+    pub host_name: Option<String>,
+    pub host_address: Option<String>,
+    pub host_phone: Option<String>,
+    /// Where the data is stored, e.g. "en France" or "dans l'Union européenne".
+    pub data_location: Option<String>,
+    /// Where users exercise their GDPR rights.
+    pub privacy_email: Option<String>,
+    /// Data protection officer, if any.
+    pub dpo: Option<String>,
+    /// Date shown as "last updated" on the legal pages.
+    pub last_updated: Option<String>,
+    pub min_age: u8,
+    /// Inactive accounts are deleted after this many days; 0 keeps them.
+    pub retention_days: u32,
+    /// Password reset and inactivity e-mails can be sent.
+    pub mail_enabled: bool,
+}
+
+impl Legal {
+    /// Required settings that are missing, by variable name.
+    pub fn missing(&self) -> Vec<&'static str> {
+        let mut missing = Vec::new();
+        let mut need = |ok: bool, name: &'static str| {
+            if !ok {
+                missing.push(name);
+            }
+        };
+        need(self.privacy_email.is_some(), "PRIVACY_CONTACT_EMAIL");
+        need(self.host_name.is_some(), "LEGAL_HOST_NAME");
+        need(self.host_address.is_some(), "LEGAL_HOST_ADDRESS");
+        need(self.host_phone.is_some(), "LEGAL_HOST_PHONE");
+        // An individual may stay anonymous (LCEN art. 6-III-2) as long as
+        // the host knows them; a company must identify itself.
+        if self.publisher_is_company {
+            need(self.publisher_name.is_some(), "LEGAL_PUBLISHER_NAME");
+            need(self.publisher_address.is_some(), "LEGAL_PUBLISHER_ADDRESS");
+            need(self.publisher_email.is_some(), "LEGAL_PUBLISHER_EMAIL");
+            need(self.company_form.is_some(), "LEGAL_COMPANY_FORM");
+            need(
+                self.company_registration.is_some(),
+                "LEGAL_COMPANY_REGISTRATION",
+            );
+            need(self.director.is_some(), "LEGAL_DIRECTOR");
+        }
+        missing
+    }
+}
+
+/// The legal pages.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum LegalPageKind {
+    Notice,
+    Privacy,
+    Terms,
+}
+
+impl LegalPageKind {
+    /// Name of the Markdown file that replaces the built-in text.
+    pub fn file_name(self) -> &'static str {
+        match self {
+            LegalPageKind::Notice => "mentions-legales.md",
+            LegalPageKind::Privacy => "confidentialite.md",
+            LegalPageKind::Terms => "cgu.md",
+        }
+    }
+}
+
+/// A legal page: the operator's settings, and their own text if they wrote one.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct LegalPage {
+    pub legal: Legal,
+    /// HTML rendered from the operator's Markdown file (raw HTML escaped).
+    pub custom_html: Option<String>,
 }

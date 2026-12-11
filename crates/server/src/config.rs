@@ -2,6 +2,7 @@
 //! Configuration read from environment variables.
 
 use app::backend::{Settings, SmtpSettings};
+use app::model::Legal;
 use std::path::PathBuf;
 
 pub struct Config {
@@ -13,10 +14,61 @@ pub struct Config {
     pub secure_cookies: bool,
     pub trust_proxy: bool,
     pub smtp: Option<SmtpSettings>,
+    pub legal: Legal,
+    pub legal_dir: PathBuf,
 }
 
 fn var(name: &str) -> Option<String> {
     std::env::var(name).ok().filter(|v| !v.trim().is_empty())
+}
+
+fn number<T: std::str::FromStr>(name: &str, default: T) -> Result<T, String> {
+    var(name).map_or(Ok(default), |v| {
+        v.trim()
+            .parse()
+            .map_err(|_| format!("{name}: expected a number, got `{v}`"))
+    })
+}
+
+/// Publisher, host and privacy settings (LEGAL_*, PRIVACY_*).
+fn legal_from_env(public_url: &str, mail_enabled: bool) -> Result<Legal, String> {
+    let publisher_is_company = match var("LEGAL_PUBLISHER_KIND")
+        .as_deref()
+        .map(str::to_lowercase)
+        .as_deref()
+    {
+        None | Some("individual" | "particulier") => false,
+        Some("company" | "societe" | "société" | "association" | "organisation") => true,
+        Some(other) => {
+            return Err(format!(
+                "LEGAL_PUBLISHER_KIND: expected `individual` or `company`, got `{other}`"
+            ))
+        }
+    };
+    // Multi-line addresses are easier to write with `\n` in env files.
+    let text = |name: &str| var(name).map(|v| v.replace("\\n", "\n").trim().to_string());
+    Ok(Legal {
+        site_url: public_url.to_string(),
+        publisher_is_company,
+        publisher_name: text("LEGAL_PUBLISHER_NAME"),
+        publisher_address: text("LEGAL_PUBLISHER_ADDRESS"),
+        publisher_email: text("LEGAL_PUBLISHER_EMAIL"),
+        publisher_phone: text("LEGAL_PUBLISHER_PHONE"),
+        company_form: text("LEGAL_COMPANY_FORM"),
+        company_registration: text("LEGAL_COMPANY_REGISTRATION"),
+        company_vat: text("LEGAL_COMPANY_VAT"),
+        director: text("LEGAL_DIRECTOR"),
+        host_name: text("LEGAL_HOST_NAME"),
+        host_address: text("LEGAL_HOST_ADDRESS"),
+        host_phone: text("LEGAL_HOST_PHONE"),
+        data_location: text("LEGAL_DATA_LOCATION"),
+        privacy_email: text("PRIVACY_CONTACT_EMAIL"),
+        dpo: text("PRIVACY_DPO"),
+        last_updated: text("LEGAL_LAST_UPDATED"),
+        min_age: number("LEGAL_MIN_AGE", 15)?,
+        retention_days: number("ACCOUNT_RETENTION_DAYS", 1095)?,
+        mail_enabled,
+    })
 }
 
 fn flag(name: &str, default: bool) -> Result<bool, String> {
@@ -101,6 +153,8 @@ impl Config {
                 .into(),
             secure_cookies: flag("SECURE_COOKIES", secure_default)?,
             trust_proxy: flag("TRUST_PROXY", false)?,
+            legal: legal_from_env(&public_url, smtp.is_some())?,
+            legal_dir: var("LEGAL_DIR").unwrap_or_else(|| "legal".into()).into(),
             public_url,
             smtp,
         })
@@ -113,17 +167,42 @@ impl Config {
             public_url: self.public_url.clone(),
             trust_proxy: self.trust_proxy,
             smtp: self.smtp.clone(),
+            legal: self.legal.clone(),
+            legal_dir: self.legal_dir.clone(),
         }
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::encode;
+    use super::{encode, legal_from_env};
 
     #[test]
     fn encodes_url_components() {
         assert_eq!(encode("p@ss:w/rd?#"), "p%40ss%3Aw%2Frd%3F%23");
         assert_eq!(encode("plain-Name_1.~"), "plain-Name_1.~");
+    }
+
+    #[test]
+    fn reads_legal_settings() {
+        // Only this test sets LEGAL_* variables.
+        std::env::set_var("LEGAL_PUBLISHER_KIND", "company");
+        std::env::set_var("LEGAL_HOST_ADDRESS", "1 rue X\\n75000 Paris");
+        std::env::set_var("ACCOUNT_RETENTION_DAYS", "730");
+        let l = legal_from_env("https://s.example", true).unwrap();
+        assert!(l.publisher_is_company);
+        assert_eq!(l.host_address.as_deref(), Some("1 rue X\n75000 Paris"));
+        assert_eq!(l.retention_days, 730);
+        assert_eq!(l.min_age, 15);
+        assert!(l.missing().contains(&"LEGAL_COMPANY_REGISTRATION"));
+        std::env::set_var("LEGAL_PUBLISHER_KIND", "nobody");
+        assert!(legal_from_env("", false).is_err());
+        for v in [
+            "LEGAL_PUBLISHER_KIND",
+            "LEGAL_HOST_ADDRESS",
+            "ACCOUNT_RETENTION_DAYS",
+        ] {
+            std::env::remove_var(v);
+        }
     }
 }

@@ -230,7 +230,10 @@ fn MyData() -> impl IntoView {
     view! {
         <details class="panel">
             <summary>"Mes données"</summary>
-            <p>"Téléchargez tout ce que Score It conserve sur vous, ou supprimez votre compte."</p>
+            <p>
+                "Téléchargez tout ce que Score It conserve sur vous, ou supprimez votre compte. "
+                "Le détail est dans la " <a href="/confidentialite">"politique de confidentialité"</a> "."
+            </p>
             <button class="btn btn-ghost btn-block" on:click=move |_| { export.dispatch(()); }>"Préparer l'export"</button>
             {move || download_href().map(|href| view! {
                 <a class="btn btn-primary btn-block" href=href download="score-it-mes-donnees.json">"Télécharger (JSON)"</a>
