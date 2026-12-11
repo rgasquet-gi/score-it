@@ -24,6 +24,12 @@ Dans **Profil → Mes données** :
 - **Profil privé** : vous n'apparaissez plus dans la recherche ni dans le
   classement « Tout le monde ».
 
+Un compte inutilisé pendant longtemps (3 ans par défaut) est supprimé
+automatiquement ; un e-mail prévient 30 jours avant, et il suffit de se
+connecter pour le garder.
+
 L'instance est opérée par celui qui l'héberge : c'est lui le responsable de
-traitement. Si vous hébergez Score It pour d'autres, indiquez-leur comment
-vous contacter.
+traitement. Ses coordonnées, la politique de confidentialité complète et les
+conditions d'utilisation sont accessibles en bas de chaque écran
+(**Mentions légales**, **Confidentialité**, **CGU**). Pour l'exploitant :
+[Conformité RGPD et mentions légales](../deploy/legal.md).

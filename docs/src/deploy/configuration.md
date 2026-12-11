@@ -38,7 +38,14 @@ Le schéma est créé et mis à jour automatiquement au démarrage.
 | `LEPTOS_SITE_ADDR` | `0.0.0.0:8080` | adresse d'écoute |
 | `RUST_LOG` | `info` | niveau de journalisation |
 
-## E-mail (réinitialisation du mot de passe)
+## Mentions légales et RGPD
+
+Éditeur, hébergeur, contact RGPD, âge minimum et durée de conservation des
+comptes inactifs : variables `LEGAL_*`, `PRIVACY_*` et
+`ACCOUNT_RETENTION_DAYS`, détaillées dans
+[Conformité RGPD et mentions légales](legal.md).
+
+## E-mail (réinitialisation du mot de passe, avertissement d'inactivité)
 
 | Variable | Exemple |
 |---|---|
