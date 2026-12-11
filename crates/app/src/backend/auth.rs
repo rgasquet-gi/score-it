@@ -12,7 +12,7 @@ use axum::http::{header, HeaderMap, HeaderValue};
 use base64::Engine;
 use leptos::prelude::*;
 use leptos_axum::ResponseOptions;
-use rand::RngCore;
+use rand::Rng;
 use sha2::{Digest, Sha256};
 use uuid::Uuid;
 
@@ -80,7 +80,7 @@ pub fn dummy_hash() -> &'static str {
 /// A new random token and the hash to store.
 pub fn new_token() -> (String, Vec<u8>) {
     let mut bytes = [0u8; 32];
-    rand::thread_rng().fill_bytes(&mut bytes);
+    rand::rng().fill_bytes(&mut bytes);
     let token = base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(bytes);
     let hash = token_hash(&token);
     (token, hash)
@@ -269,10 +269,10 @@ pub async fn current_user() -> Result<Option<Me>, ServerFnError> {
         return Ok(None);
     };
     let state = state()?;
-    let row: Option<MeRow> = sqlx::query_as(&format!(
+    let row: Option<MeRow> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "{ME_SELECT} WHERE u.id = (SELECT user_id FROM sessions \
          WHERE token_hash = $1 AND expires_at > now())"
-    ))
+    )))
     .bind(token_hash(&token))
     .fetch_optional(&state.db)
     .await
@@ -282,7 +282,7 @@ pub async fn current_user() -> Result<Option<Me>, ServerFnError> {
 
 /// A user by id (after sign-in, when the cookie is not sent back yet).
 pub async fn current_user_by_id(state: &AppState, id: Uuid) -> Result<Me, ServerFnError> {
-    let row: MeRow = sqlx::query_as(&format!("{ME_SELECT} WHERE u.id = $1"))
+    let row: MeRow = sqlx::query_as(sqlx::AssertSqlSafe(format!("{ME_SELECT} WHERE u.id = $1")))
         .bind(id)
         .fetch_one(&state.db)
         .await
