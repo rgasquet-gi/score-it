@@ -23,6 +23,8 @@ pub const SESSION_DAYS: i64 = 30;
 /// lock a victim out of their own account from another network.
 pub const MAX_ATTEMPTS_PER_EMAIL: i64 = 8;
 pub const MAX_ATTEMPTS_PER_CLIENT: i64 = 30;
+/// Pseudo e-mail under which registrations are counted (not a valid address).
+pub const REGISTER_MARKER: &str = "#register";
 
 pub fn hash_password(password: &str) -> Result<String, ServerFnError> {
     let salt = SaltString::generate(&mut argon2::password_hash::rand_core::OsRng);
