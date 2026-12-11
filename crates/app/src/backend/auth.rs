@@ -42,6 +42,31 @@ pub fn verify_password(password: &str, hash: &str) -> bool {
         .unwrap_or(false)
 }
 
+/// [`hash_password`] off the async runtime: Argon2 takes tens of
+/// milliseconds of CPU and would otherwise stall other requests.
+pub async fn hash(password: &str) -> Result<String, ServerFnError> {
+    let password = password.to_owned();
+    tokio::task::spawn_blocking(move || hash_password(&password))
+        .await
+        .map_err(|_| ServerFnError::new("hashing failed"))?
+}
+
+/// [`verify_password`] off the async runtime. Without a stored hash (unknown
+/// account), checks against [`dummy_hash`] so both cases cost the same.
+pub async fn verify(password: &str, stored: Option<&str>) -> bool {
+    let password = password.to_owned();
+    let stored = stored.map(str::to_owned);
+    tokio::task::spawn_blocking(move || match stored {
+        Some(h) => verify_password(&password, &h),
+        None => {
+            let _ = verify_password(&password, dummy_hash());
+            false
+        }
+    })
+    .await
+    .unwrap_or(false)
+}
+
 /// A hash computed once, verified when the e-mail is unknown so that both
 /// paths take the same time (no account enumeration by timing).
 pub fn dummy_hash() -> &'static str {

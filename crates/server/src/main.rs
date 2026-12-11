@@ -63,6 +63,8 @@ async fn run() -> Result<(), String> {
         settings: Arc::new(cfg.settings()),
     };
     catalog::watch(state.clone(), cfg.games_dir.clone());
+    // Computed now so the first unknown-account sign-in is not slower.
+    tokio::task::spawn_blocking(app::backend::auth::dummy_hash);
     tokio::spawn(housekeeping(db.clone()));
 
     let routes = generate_route_list(App);
