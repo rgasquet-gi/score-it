@@ -32,6 +32,47 @@ smtp:
   # Use an existing Secret with the key "url" instead.
   existingSecret: ""
 
+# Legal notice (LCEN art. 6-III), privacy policy (GDPR) and terms of use.
+# French law requires the publisher, the host and a privacy contact in
+# production. Rendered into a ConfigMap of LEGAL_* environment variables;
+# see docs "Conformité RGPD". Use "\n" for line breaks in addresses.
+legal:
+  # individual (particulier, may stay anonymous: LCEN art. 6-III-2) or company.
+  publisherKind: individual
+  publisherName: ""
+  publisherAddress: ""
+  publisherEmail: ""
+  publisherPhone: ""
+  # company only: "SAS au capital de 1 000 €", "RCS Paris 123 456 789", VAT.
+  companyForm: ""
+  companyRegistration: ""
+  companyVat: ""
+  # Director of publication (required for a company).
+  director: ""
+  hostName: ""
+  hostAddress: ""
+  hostPhone: ""
+  # e.g. "en France", "dans l'Union européenne".
+  dataLocation: ""
+  # Where users exercise their GDPR rights (required).
+  privacyEmail: ""
+  dpo: ""
+  # Shown as "Dernière mise à jour" on the pages.
+  lastUpdated: ""
+  # Age declared at sign-up (0: no declaration).
+  minAge: 15
+  # Inactive accounts are deleted after this many days, with an e-mail
+  # warning 30 days before when SMTP is set (0: keep them).
+  accountRetentionDays: 1095
+  # Use your own ConfigMap of LEGAL_* / PRIVACY_* variables instead.
+  existingConfigMap: ""
+  # Replace a page with your own Markdown (raw HTML is shown as text).
+  pages: {}
+  #  mentions-legales.md: |
+  #    # Mentions légales
+  #  confidentialite.md: |
+  #  cgu.md: |
+
 # Game files. The image ships the official catalog; extra or replacement
 # YAML files can be provided here (file name: content).
 games:

@@ -1,0 +1,52 @@
+{{- $fullname := include "score-it.fullname" . -}}
+{{- with .Values.legal }}
+{{- if not .existingConfigMap }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $fullname }}-legal
+  labels:
+    {{- include "score-it.labels" $ | nindent 4 }}
+data:
+  LEGAL_PUBLISHER_KIND: {{ .publisherKind | default "individual" | quote }}
+  LEGAL_MIN_AGE: {{ .minAge | default 0 | quote }}
+  ACCOUNT_RETENTION_DAYS: {{ .accountRetentionDays | default 0 | quote }}
+  {{- range $key, $value := dict
+      "LEGAL_PUBLISHER_NAME" .publisherName
+      "LEGAL_PUBLISHER_ADDRESS" .publisherAddress
+      "LEGAL_PUBLISHER_EMAIL" .publisherEmail
+      "LEGAL_PUBLISHER_PHONE" .publisherPhone
+      "LEGAL_COMPANY_FORM" .companyForm
+      "LEGAL_COMPANY_REGISTRATION" .companyRegistration
+      "LEGAL_COMPANY_VAT" .companyVat
+      "LEGAL_DIRECTOR" .director
+      "LEGAL_HOST_NAME" .hostName
+      "LEGAL_HOST_ADDRESS" .hostAddress
+      "LEGAL_HOST_PHONE" .hostPhone
+      "LEGAL_DATA_LOCATION" .dataLocation
+      "PRIVACY_CONTACT_EMAIL" .privacyEmail
+      "PRIVACY_DPO" .dpo
+      "LEGAL_LAST_UPDATED" .lastUpdated }}
+  {{- if $value }}
+  {{ $key }}: {{ $value | toString | quote }}
+  {{- end }}
+  {{- end }}
+---
+{{- end }}
+{{- if .pages }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $fullname }}-legal-pages
+  labels:
+    {{- include "score-it.labels" $ | nindent 4 }}
+data:
+  {{- range $file, $content := .pages }}
+  {{- if not (has $file (list "mentions-legales.md" "confidentialite.md" "cgu.md")) }}
+  {{- fail (printf "legal.pages: unknown page %q (mentions-legales.md, confidentialite.md, cgu.md)" $file) }}
+  {{- end }}
+  {{ $file }}: |
+    {{- $content | nindent 4 }}
+  {{- end }}
+{{- end }}
+{{- end }}

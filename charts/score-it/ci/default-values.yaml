@@ -19,3 +19,19 @@ games:
           rounds:
             - players: { A: { points: 3 }, B: { points: 1 } }
           expect: { winners: [A] }
+legal:
+  publisherKind: company
+  publisherName: Exemple SAS
+  publisherAddress: "1 rue de l'Exemple\n75000 Paris"
+  publisherEmail: contact@example.org
+  companyForm: SAS au capital de 1 000 €
+  companyRegistration: RCS Paris 123 456 789
+  director: Camille Exemple
+  hostName: Hébergeur Exemple
+  hostAddress: 2 avenue du Cloud, 59000 Lille
+  hostPhone: "+33 1 23 45 67 89"
+  privacyEmail: rgpd@example.org
+  pages:
+    cgu.md: |
+      # Conditions de test
+      Texte fourni par l'exploitant.

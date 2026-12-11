@@ -24,6 +24,9 @@ DropCapability=ALL
 HealthCmd=/app/score-it healthcheck
 HealthInterval=30s
 HealthStartPeriod=20s
+# Uncomment to replace the legal pages with your own Markdown files
+# (mentions-legales.md, confidentialite.md, cgu.md).
+# Volume=%h/.config/score-it/legal:/app/legal:ro,Z
 # Uncomment to replace the bundled games with your own directory.
 # Volume=%h/.config/score-it/games:/app/games:ro,Z
 

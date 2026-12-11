@@ -3,8 +3,9 @@
 #
 #   1. Replace CHANGE-ME below with a strong password
 #      (for example: openssl rand -base64 24).
-#   2. podman kube play deploy/podman/score-it.kube.yaml
-#   3. Open http://localhost:8080
+#   2. Fill in the score-it-legal ConfigMap (legal notice, GDPR contact).
+#   3. podman kube play deploy/podman/score-it.kube.yaml
+#   4. Open http://localhost:8080
 #
 #   Stop:            podman kube down deploy/podman/score-it.kube.yaml
 #   Data is kept in the Podman volume `score-it-db`.
@@ -15,6 +16,25 @@ metadata:
 type: Opaque
 stringData:
   password: CHANGE-ME
+---
+# Legal notice and privacy policy (French law, GDPR). Empty values show
+# "à compléter" on the pages. Use \n for line breaks.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: score-it-legal
+data:
+  LEGAL_PUBLISHER_KIND: individual   # or company
+  LEGAL_PUBLISHER_NAME: ""
+  LEGAL_PUBLISHER_ADDRESS: ""
+  LEGAL_PUBLISHER_EMAIL: ""
+  LEGAL_DIRECTOR: ""
+  LEGAL_HOST_NAME: ""
+  LEGAL_HOST_ADDRESS: ""
+  LEGAL_HOST_PHONE: ""
+  PRIVACY_CONTACT_EMAIL: ""
+  LEGAL_MIN_AGE: "15"
+  ACCOUNT_RETENTION_DAYS: "1095"
 ---
 apiVersion: v1
 kind: Pod
@@ -47,6 +67,9 @@ spec:
       ports:
         - containerPort: 8080
           hostPort: 8080
+      envFrom:
+        - configMapRef:
+            name: score-it-legal
       env:
         # DATABASE_URL is assembled from these parts.
         - name: DB_HOST
