@@ -23,6 +23,7 @@
 - [Podman Quadlet](deploy/quadlet.md)
 - [Kubernetes, K3s, RKE2, OpenShift (Helm)](deploy/helm.md)
 - [Configuration](deploy/configuration.md)
+- [Conformité RGPD et mentions légales](deploy/legal.md)
 - [Logo et marque](deploy/branding.md)
 - [Mises à jour et sauvegardes](deploy/operations.md)
 
