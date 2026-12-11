@@ -30,9 +30,9 @@ Le schéma est créé et mis à jour automatiquement au démarrage.
 
 | Variable | Défaut | Rôle |
 |---|---|---|
-| `PUBLIC_URL` | `http://localhost:3000` | adresse publique, utilisée dans les e-mails |
-| `SECURE_COOKIES` | `true` si `PUBLIC_URL` est en `https` | cookies de session `Secure` |
-| `TRUST_PROXY` | `false` | lire l'adresse du client dans `X-Forwarded-For` (uniquement derrière un proxy de confiance) |
+| `PUBLIC_URL` | `http://localhost:3000` | adresse publique, utilisée dans les e-mails ; son origine est toujours acceptée par la protection CSRF |
+| `SECURE_COOKIES` | `true` si `PUBLIC_URL` est en `https` | cookies de session `Secure` et en-tête HSTS |
+| `TRUST_PROXY` | `false` | lire l'adresse du client dans `X-Forwarded-For` et l'hôte dans `X-Forwarded-Host` (uniquement derrière un proxy de confiance) |
 | `GAMES_DIR` | `/app/games` | dossiers de jeux, séparés par `:` |
 | `BRANDING_DIR` | `/app/branding` | logo et icônes (voir [Logo et marque](branding.md)) |
 | `LEPTOS_SITE_ADDR` | `0.0.0.0:8080` | adresse d'écoute |
