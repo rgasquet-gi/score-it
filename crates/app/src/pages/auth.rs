@@ -57,6 +57,7 @@ pub fn Login() -> impl IntoView {
 
 #[component]
 pub fn Register() -> impl IntoView {
+    let session = use_session();
     let action = ServerAction::<Register>::new();
     go_home_when(move || matches!(action.value().get(), Some(Ok(_))));
     view! {
@@ -79,6 +80,24 @@ pub fn Register() -> impl IntoView {
                     <input type="password" name="password" autocomplete="new-password" required minlength="10"/>
                     <small>"10 caractères minimum."</small>
                 </label>
+                <label class="check">
+                    <input type="checkbox" name="accept_terms" value="on" required/>
+                    <span>
+                        "J'accepte les " <a href="/cgu" target="_blank">"conditions d'utilisation"</a>
+                        " et j'ai lu la " <a href="/confidentialite" target="_blank">"politique de confidentialité"</a> "."
+                    </span>
+                </label>
+                <Suspense>
+                    {move || {
+                        let min_age = session.info.get().and_then(Result::ok).map_or(15, |i| i.min_age);
+                        (min_age > 0).then(|| view! {
+                            <label class="check">
+                                <input type="checkbox" name="old_enough" value="on" required/>
+                                <span>"J'ai " {min_age} " ans ou plus."</span>
+                            </label>
+                        })
+                    }}
+                </Suspense>
                 {move || action.value().get().and_then(Result::err).map(|e| view! { <ErrorBox error=e/> })}
                 <button class="btn btn-primary btn-block" type="submit" disabled=move || action.pending().get()>
                     "Créer mon compte"
