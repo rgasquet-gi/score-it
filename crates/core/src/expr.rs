@@ -247,10 +247,16 @@ fn lex(src: &str) -> Result<Vec<(usize, Tok)>, ExprError> {
 // Parser (precedence climbing)
 // ---------------------------------------------------------------------------
 
+/// Longest accepted expression, in bytes. Real rules stay under 200.
+pub const MAX_EXPR_LEN: usize = 1000;
+/// Deepest accepted nesting of parentheses, calls and unary operators.
+pub const MAX_EXPR_DEPTH: usize = 32;
+
 struct Parser {
     toks: Vec<(usize, Tok)>,
     pos: usize,
     len: usize,
+    depth: usize,
 }
 
 impl Parser {
@@ -267,6 +273,20 @@ impl Parser {
             pos: self.here(),
             msg: msg.into(),
         })
+    }
+
+    /// Bounds recursion, so a hostile game file cannot overflow the stack.
+    fn nested<T>(
+        &mut self,
+        f: impl FnOnce(&mut Self) -> Result<T, ExprError>,
+    ) -> Result<T, ExprError> {
+        if self.depth >= MAX_EXPR_DEPTH {
+            return self.err(format!("nested deeper than {MAX_EXPR_DEPTH} levels"));
+        }
+        self.depth += 1;
+        let r = f(self);
+        self.depth -= 1;
+        r
     }
 
     fn is_word(&self, word: &str) -> bool {
@@ -297,7 +317,7 @@ impl Parser {
     fn not(&mut self) -> Result<Expr, ExprError> {
         if self.is_word("not") {
             self.pos += 1;
-            return Ok(Expr::Unary(UnOp::Not, Box::new(self.not()?)));
+            return Ok(Expr::Unary(UnOp::Not, Box::new(self.nested(Self::not)?)));
         }
         self.cmp()
     }
@@ -350,7 +370,7 @@ impl Parser {
     fn unary(&mut self) -> Result<Expr, ExprError> {
         if matches!(self.peek(), Some(Tok::Op("-"))) {
             self.pos += 1;
-            return Ok(Expr::Unary(UnOp::Neg, Box::new(self.unary()?)));
+            return Ok(Expr::Unary(UnOp::Neg, Box::new(self.nested(Self::unary)?)));
         }
         self.primary()
     }
@@ -363,7 +383,7 @@ impl Parser {
         match tok {
             Tok::Num(n) => Ok(Expr::Num(n)),
             Tok::LParen => {
-                let e = self.or()?;
+                let e = self.nested(Self::or)?;
                 if self.peek() != Some(&Tok::RParen) {
                     return self.err("expected `)`");
                 }
@@ -379,7 +399,7 @@ impl Parser {
                     let mut args = Vec::new();
                     if self.peek() != Some(&Tok::RParen) {
                         loop {
-                            args.push(self.or()?);
+                            args.push(self.nested(Self::or)?);
                             match self.peek() {
                                 Some(Tok::Comma) => self.pos += 1,
                                 Some(Tok::RParen) => break,
@@ -407,11 +427,18 @@ impl Parser {
 impl Expr {
     /// Parses an expression and checks function names and arities.
     pub fn parse(src: &str) -> Result<Expr, ExprError> {
+        if src.len() > MAX_EXPR_LEN {
+            return Err(ExprError::Syntax {
+                pos: MAX_EXPR_LEN,
+                msg: format!("longer than {MAX_EXPR_LEN} characters"),
+            });
+        }
         let toks = lex(src)?;
         let mut p = Parser {
             toks,
             pos: 0,
             len: src.len(),
+            depth: 0,
         };
         let e = p.or()?;
         if p.pos != p.toks.len() {
@@ -685,6 +712,20 @@ mod tests {
         );
         assert_eq!(eval("clamp(150, 0, 100)").unwrap(), Value::Num(100.0));
         assert_eq!(eval("pick(2, 56, 51, 41, 36)").unwrap(), Value::Num(41.0));
+    }
+
+    #[test]
+    fn hostile_expressions_are_bounded() {
+        let deep = format!("{}1{}", "(".repeat(5000), ")".repeat(5000));
+        assert!(Expr::parse(&deep).is_err());
+        assert!(Expr::parse(&format!("{}1", "-".repeat(900))).is_err());
+        assert!(Expr::parse(&format!("{}true", "not ".repeat(200))).is_err());
+        let nested_calls = format!("{}1{}", "abs(".repeat(100), ")".repeat(100));
+        assert!(Expr::parse(&nested_calls).is_err());
+        assert!(Expr::parse(&format!("{}1", "1+".repeat(600))).is_err());
+        // Within the bounds, still fine.
+        let ok = format!("{}1{}", "(".repeat(20), ")".repeat(20));
+        assert_eq!(eval(&ok).unwrap(), Value::Num(1.0));
     }
 
     #[test]
