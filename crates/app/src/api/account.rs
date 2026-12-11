@@ -79,14 +79,8 @@ pub async fn login(email: String, password: String) -> Result<Me, ServerFnError>
             .fetch_optional(&state.db)
             .await
             .map_err(db_error)?;
-    let ok = match &row {
-        Some((_, hash)) => auth::verify_password(&password, hash),
-        None => {
-            // Same work as a real check, so timing does not reveal accounts.
-            let _ = auth::verify_password(&password, auth::dummy_hash());
-            false
-        }
-    };
+    // Same work for unknown accounts, so timing does not reveal them.
+    let ok = auth::verify(&password, row.as_ref().map(|(_, h)| h.as_str())).await;
     let Some((id, _)) = row.filter(|_| ok) else {
         auth::record_failed_attempt(&state, &email, &client).await?;
         return Err(invalid());
@@ -137,7 +131,7 @@ pub async fn request_password_reset(email: String) -> Result<(), ServerFnError> 
 pub async fn reset_password(token: String, password: String) -> Result<(), ServerFnError> {
     let state = state()?;
     auth::validate_password(&password)?;
-    let hash = auth::hash_password(&password)?;
+    let hash = auth::hash(&password).await?;
     let mut tx = state.db.begin().await.map_err(db_error)?;
     let user: Option<uuid::Uuid> = sqlx::query_scalar(
         "UPDATE password_resets SET used_at = now() \
@@ -215,10 +209,10 @@ pub async fn change_password(current: String, new: String) -> Result<(), ServerF
         .fetch_one(&state.db)
         .await
         .map_err(db_error)?;
-    if !auth::verify_password(&current, &hash) {
+    if !auth::verify(&current, Some(&hash)).await {
         return Err(user_error("Mot de passe actuel incorrect."));
     }
-    let new_hash = auth::hash_password(&new)?;
+    let new_hash = auth::hash(&new).await?;
     sqlx::query("UPDATE users SET password_hash = $2 WHERE id = $1")
         .bind(me.id)
         .bind(new_hash)
@@ -244,7 +238,7 @@ pub async fn delete_account(password: String) -> Result<(), ServerFnError> {
         .fetch_one(&state.db)
         .await
         .map_err(db_error)?;
-    if !auth::verify_password(&password, &hash) {
+    if !auth::verify(&password, Some(&hash)).await {
         return Err(user_error("Mot de passe incorrect."));
     }
     auth::end_session().await?;
