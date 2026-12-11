@@ -181,7 +181,23 @@ pub async fn start_session(state: &AppState, user_id: Uuid) -> Result<(), Server
     .await
     .map_err(db_error)?;
     set_cookie(&token, SESSION_DAYS * 24 * 3600);
+    touch(state, user_id, true).await;
     Ok(())
+}
+
+/// Records activity, which postpones the deletion of inactive accounts.
+/// Writes at most once a day unless `force`.
+async fn touch(state: &AppState, user_id: Uuid, force: bool) {
+    let result = sqlx::query(
+        "UPDATE users SET last_seen_at = now(), inactivity_warned_at = NULL          WHERE id = $1 AND ($2 OR last_seen_at < now() - interval '1 day'                             OR inactivity_warned_at IS NOT NULL)",
+    )
+    .bind(user_id)
+    .bind(force)
+    .execute(&state.db)
+    .await;
+    if let Err(e) = result {
+        tracing::warn!(error = %e, "cannot record activity");
+    }
 }
 
 /// Ends the current session, if any.
@@ -277,7 +293,11 @@ pub async fn current_user() -> Result<Option<Me>, ServerFnError> {
     .fetch_optional(&state.db)
     .await
     .map_err(db_error)?;
-    Ok(row.map(Me::from))
+    let me = row.map(Me::from);
+    if let Some(me) = &me {
+        touch(&state, me.id, false).await;
+    }
+    Ok(me)
 }
 
 /// A user by id (after sign-in, when the cookie is not sent back yet).
