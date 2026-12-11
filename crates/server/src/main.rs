@@ -3,6 +3,7 @@
 
 mod catalog;
 mod config;
+mod security;
 
 use app::backend::AppState;
 use app::{shell, App};
@@ -13,8 +14,13 @@ use leptos_axum::{generate_route_list, LeptosRoutes};
 use std::net::SocketAddr;
 use std::sync::Arc;
 use tower_http::compression::CompressionLayer;
+use tower_http::limit::RequestBodyLimitLayer;
 use tower_http::services::ServeDir;
+use tower_http::timeout::TimeoutLayer;
 use tower_http::trace::TraceLayer;
+
+/// Largest accepted request body.
+const MAX_BODY: usize = 256 * 1024;
 
 #[tokio::main]
 async fn main() {
@@ -76,6 +82,7 @@ async fn run() -> Result<(), String> {
     } else {
         tracing::warn!("no branding directory: using the text wordmark");
     }
+    let policy = security::Policy::new(&cfg.public_url, cfg.secure_cookies, cfg.trust_proxy);
     let context_state = state.clone();
     let router = router
         .leptos_routes_with_context(
@@ -90,6 +97,16 @@ async fn run() -> Result<(), String> {
         .fallback(leptos_axum::file_and_error_handler(shell))
         .with_state(leptos_options)
         .layer(CompressionLayer::new())
+        // Forms and rounds are a few kilobytes: refuse anything larger (413).
+        .layer(RequestBodyLimitLayer::new(MAX_BODY))
+        .layer(TimeoutLayer::with_status_code(
+            axum::http::StatusCode::REQUEST_TIMEOUT,
+            std::time::Duration::from_secs(30),
+        ))
+        .layer(axum::middleware::from_fn_with_state(
+            policy,
+            security::layer,
+        ))
         .layer(TraceLayer::new_for_http());
 
     let listener = tokio::net::TcpListener::bind(&addr)
