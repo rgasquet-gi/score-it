@@ -3,6 +3,7 @@
 
 pub mod auth;
 pub mod badges;
+pub mod legal;
 pub mod mail;
 pub mod matches;
 
@@ -24,6 +25,10 @@ pub struct Settings {
     pub trust_proxy: bool,
     /// Outgoing mail; `None` logs password reset links instead.
     pub smtp: Option<SmtpSettings>,
+    /// Publisher, host and privacy settings for the legal pages.
+    pub legal: crate::model::Legal,
+    /// Folder of Markdown files replacing the built-in legal texts.
+    pub legal_dir: std::path::PathBuf,
 }
 
 #[derive(Debug, Clone)]

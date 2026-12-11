@@ -8,6 +8,7 @@ pub mod games;
 pub mod history;
 pub mod home;
 pub mod leaderboard;
+pub mod legal;
 pub mod new_match;
 pub mod play;
 pub mod profile;

@@ -39,6 +39,7 @@ ENV LEPTOS_SITE_ROOT=/app/site \
     LEPTOS_ENV=PROD \
     GAMES_DIR=/app/games \
     BRANDING_DIR=/app/branding \
+    LEGAL_DIR=/app/legal \
     RUST_LOG=info
 
 # Numeric user so that "runAsNonRoot" can be checked; any other UID works too

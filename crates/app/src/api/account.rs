@@ -15,6 +15,7 @@ pub async fn get_app_info() -> Result<AppInfo, ServerFnError> {
     Ok(AppInfo {
         branding: state.settings.branding,
         version: env!("CARGO_PKG_VERSION").to_string(),
+        min_age: state.settings.legal.min_age,
     })
 }
 
@@ -29,8 +30,22 @@ pub async fn register(
     email: String,
     display_name: String,
     password: String,
+    // Checkboxes: sent only when ticked.
+    accept_terms: Option<String>,
+    old_enough: Option<String>,
 ) -> Result<Me, ServerFnError> {
     let state = state()?;
+    if accept_terms.is_none() {
+        return Err(user_error(
+            "Vous devez accepter les conditions d'utilisation.",
+        ));
+    }
+    let min_age = state.settings.legal.min_age;
+    if min_age > 0 && old_enough.is_none() {
+        return Err(user_error(format!(
+            "Vous devez avoir {min_age} ans ou plus pour créer un compte."
+        )));
+    }
     let email = auth::normalize_email(&email)?;
     let display_name = auth::validate_display_name(&display_name)?;
     auth::validate_password(&password)?;
@@ -42,8 +57,8 @@ pub async fn register(
     let hash = auth::hash(&password).await?;
     let id = uuid::Uuid::new_v4();
     let inserted = sqlx::query(
-        "INSERT INTO users (id, email, display_name, password_hash) VALUES ($1, $2, $3, $4) \
-         ON CONFLICT DO NOTHING",
+        "INSERT INTO users (id, email, display_name, password_hash, terms_accepted_at) \
+         VALUES ($1, $2, $3, $4, now()) ON CONFLICT DO NOTHING",
     )
     .bind(id)
     .bind(&email)

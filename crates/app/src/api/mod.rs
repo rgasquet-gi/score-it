@@ -6,5 +6,6 @@
 pub mod account;
 pub mod admin;
 pub mod games;
+pub mod legal;
 pub mod matches;
 pub mod social;

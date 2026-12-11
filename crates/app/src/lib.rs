@@ -165,7 +165,11 @@ pub fn App() -> impl IntoView {
                         <Route path=path!("profil") view=pages::profile::Profile/>
                         <Route path=path!("recap/:year") view=pages::recap::RecapPage/>
                         <Route path=path!("admin") view=pages::admin::Admin/>
+                        <Route path=path!("mentions-legales") view=pages::legal::Notice/>
+                        <Route path=path!("confidentialite") view=pages::legal::Privacy/>
+                        <Route path=path!("cgu") view=pages::legal::Terms/>
                     </Routes>
+                    <pages::legal::LegalLinks/>
                 </main>
                 <BottomNav/>
             </div>
