@@ -37,6 +37,8 @@ def register(page: Page, base: str) -> None:
     page.fill("input[name=email]", f"e2e{n}@example.org")
     page.fill("input[name=display_name]", f"Testeur{n}")
     page.fill("input[name=password]", "correct horse battery staple")
+    page.check("input[name=accept_terms]")
+    page.check("input[name=old_enough]")
     page.click("button[type=submit]")
     page.wait_for_url(f"{base}/", timeout=15000)
 
@@ -203,7 +205,8 @@ def main() -> int:
             if problems:
                 failures[g["slug"]] = problems
         # Every screen must hydrate without a browser error.
-        for path in ["/", "/jeux", "/classement", "/amis", "/profil", "/historique", "/recap/2026"]:
+        for path in ["/", "/jeux", "/classement", "/amis", "/profil", "/historique", "/recap/2026",
+                     "/mentions-legales", "/confidentialite", "/cgu"]:
             page.goto(args.base + path)
             page.wait_for_load_state("networkidle")
             page.wait_for_timeout(300)
