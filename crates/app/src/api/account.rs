@@ -34,7 +34,12 @@ pub async fn register(
     let email = auth::normalize_email(&email)?;
     let display_name = auth::validate_display_name(&display_name)?;
     auth::validate_password(&password)?;
-    let hash = auth::hash_password(&password)?;
+    // Each attempt costs an Argon2 hash and could probe e-mail addresses:
+    // a client gets the same budget as for sign-ins.
+    let client = auth::client_id(&state).await;
+    auth::check_rate_limit(&state, auth::REGISTER_MARKER, &client).await?;
+    auth::record_failed_attempt(&state, auth::REGISTER_MARKER, &client).await?;
+    let hash = auth::hash(&password).await?;
     let id = uuid::Uuid::new_v4();
     let inserted = sqlx::query(
         "INSERT INTO users (id, email, display_name, password_hash) VALUES ($1, $2, $3, $4) \
