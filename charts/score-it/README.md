@@ -70,6 +70,17 @@ games:
       ...
 ```
 
+Legal notice and GDPR contact (required by French law for a public instance;
+see the [documentation](https://rgasquet-gi.github.io/score-it/deploy/legal.html)):
+
+```yaml
+legal:
+  hostName: OVH SAS
+  hostAddress: 2 rue Kellermann, 59100 Roubaix
+  hostPhone: "1007"
+  privacyEmail: rgpd@example.org
+```
+
 ## Values
 
 See [`values.yaml`](values.yaml); every value is documented there.

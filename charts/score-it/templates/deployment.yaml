@@ -1,5 +1,6 @@
 {{- $fullname := include "score-it.fullname" . -}}
 {{- $hasGames := gt (len .Values.games.files) 0 -}}
+{{- $hasPages := gt (len .Values.legal.pages) 0 -}}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -17,6 +18,8 @@ spec:
   template:
     metadata:
       annotations:
+        # Restart the pods when the legal settings change.
+        checksum/legal: {{ toJson .Values.legal | sha256sum | trunc 16 }}
         {{- with .Values.podAnnotations }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
@@ -44,6 +47,9 @@ spec:
             - name: http
               containerPort: 8080
               protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: {{ default (printf "%s-legal" $fullname) .Values.legal.existingConfigMap }}
           env:
             - name: LEPTOS_SITE_ADDR
               value: "0.0.0.0:8080"
@@ -121,6 +127,11 @@ spec:
               mountPath: /app/games-custom
               readOnly: true
             {{- end }}
+            {{- if $hasPages }}
+            - name: legal-pages
+              mountPath: /app/legal
+              readOnly: true
+            {{- end }}
       volumes:
         - name: tmp
           emptyDir:
@@ -129,6 +140,11 @@ spec:
         - name: games
           configMap:
             name: {{ $fullname }}-games
+        {{- end }}
+        {{- if $hasPages }}
+        - name: legal-pages
+          configMap:
+            name: {{ $fullname }}-legal-pages
         {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:
