@@ -1,9 +1,10 @@
-# Plays every game through the real interface on a phone-sized screen.
+# Plays every game through the real interface on a phone-sized screen,
+# then runs the black-box security checks against the same instance.
 name: E2E
 
 on:
   pull_request:
-    paths: ["crates/**", "games/**", "style/**", "public/**", "e2e/**", ".github/workflows/e2e.yml"]
+    paths: ["crates/**", "games/**", "style/**", "public/**", "e2e/**", "security/**", ".github/workflows/e2e.yml"]
   workflow_dispatch:
 
 concurrency:
@@ -54,10 +55,13 @@ jobs:
           python-version: "3.12"
       - name: Install Playwright
         run: |
-          pip install playwright pyyaml
+          pip install playwright pyyaml requests
           playwright install --with-deps chromium
       - name: Play the 25 games
         run: python3 e2e/test_games.py --base http://127.0.0.1:3000 --shots e2e-shots
+      - name: Security checks
+        if: always()
+        run: python3 security/pentest.py --base http://127.0.0.1:3000
       - name: Screenshots
         if: always()
         uses: actions/upload-artifact@v4
