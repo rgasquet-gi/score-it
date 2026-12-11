@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 //! Score It web application.
+#![recursion_limit = "256"]
 
 pub mod api;
 #[cfg(feature = "ssr")]
@@ -17,6 +18,8 @@ use model::{AppInfo, Me};
 
 /// The HTML document around the application, rendered on the server.
 pub fn shell(options: LeptosOptions) -> impl IntoView {
+    #[cfg(feature = "ssr")]
+    content_security_policy(&options);
     view! {
         <!DOCTYPE html>
         <html lang="fr">
@@ -32,6 +35,40 @@ pub fn shell(options: LeptosOptions) -> impl IntoView {
                 <App/>
             </body>
         </html>
+    }
+}
+
+/// Sets the page's Content-Security-Policy. Scripts run only from this
+/// origin or with the per-response nonce that Leptos puts on its hydration
+/// scripts; WebAssembly needs `'wasm-unsafe-eval'`.
+#[cfg(feature = "ssr")]
+fn content_security_policy(options: &LeptosOptions) {
+    let Some(res) = use_context::<leptos_axum::ResponseOptions>() else {
+        return;
+    };
+    let nonce = use_nonce()
+        .map(|n| format!(" 'nonce-{n}'"))
+        .unwrap_or_default();
+    // `cargo leptos watch` reloads the page through a WebSocket.
+    let reload = if cfg!(debug_assertions) {
+        format!(
+            " ws://localhost:{0} ws://127.0.0.1:{0}",
+            options.reload_port
+        )
+    } else {
+        String::new()
+    };
+    let csp = format!(
+        "default-src 'self'; \
+         script-src 'self' 'wasm-unsafe-eval'{nonce}; \
+         style-src 'self'; style-src-attr 'unsafe-inline'; \
+         img-src 'self' data:; font-src 'self'; \
+         connect-src 'self'{reload}; manifest-src 'self'; \
+         object-src 'none'; base-uri 'self'; form-action 'self'; \
+         frame-ancestors 'none'"
+    );
+    if let Ok(v) = axum::http::HeaderValue::from_str(&csp) {
+        res.insert_header(axum::http::header::CONTENT_SECURITY_POLICY, v);
     }
 }
 
