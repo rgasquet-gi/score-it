@@ -27,13 +27,21 @@ jobs:
 
       # Release Please bumps Cargo.toml but cannot update Cargo.lock, whose
       # workspace packages would keep the old version. Refresh them on the
-      # release branch (cargo update -w touches workspace members only).
-      - if: steps.release.outputs.pr
+      # release branch whenever it exists, even when Release Please left the
+      # pull request unchanged (cargo update -w touches workspace members only).
+      - id: branch
+        env:
+          BRANCH: release-please--branches--main--components--score-it
+        run: |
+          if git ls-remote --exit-code --heads "https://github.com/${{ github.repository }}" "$BRANCH" >/dev/null; then
+            echo "name=$BRANCH" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.branch.outputs.name
         uses: actions/checkout@v7
         with:
-          ref: ${{ fromJSON(steps.release.outputs.pr).headBranchName }}
+          ref: ${{ steps.branch.outputs.name }}
           token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
-      - if: steps.release.outputs.pr
+      - if: steps.branch.outputs.name
         run: |
           cargo update --workspace
           if ! git diff --quiet Cargo.lock; then
