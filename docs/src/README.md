@@ -6,7 +6,7 @@ récapitulatif de l'année.
 
 - **Pensé pour le téléphone** : de gros boutons ±1/±5 au pouce, le pavé
   numérique quand il faut, les totaux qui se mettent à jour en direct.
-- **25 jeux prêts à l'emploi**, du Skyjo au Tarot en passant par Skull King,
+- **38 jeux prêts à l'emploi**, du Skyjo au Tarot en passant par Skull King,
   avec leurs vraies règles de comptage (contrats, annonces, équipes,
   coopératif…).
 - **Ajouter un jeu sans programmer** : un fichier YAML décrit les champs à

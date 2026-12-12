@@ -17,6 +17,12 @@ Les deux tournent dans la CI à chaque Pull Request.
 
 **25 / 25 jeux** passent les deux niveaux.
 
+Ajout de décembre 2026 : 13 jeux de plus (Belote, Celestia, Cerbère, Emblèmes,
+Flip 7, Kronologic, Le Roi des Nains, Occupation, Odin, Petite Mer, Présages,
+Traîtres à bord !, Usual Crapules) ; **38 / 38** passent les deux niveaux.
+La saisie la plus longue est Flip 7 (5 champs par joueur), qui reste lisible
+à 390 px.
+
 | Jeu | Saisie | Remarques |
 |---|---|---|
 | 6 qui prend ! | 1 nombre par joueur | fin automatique à 66 |
