@@ -1,0 +1,30 @@
+slug: celestia
+name: Celestia
+category: Famille
+description: Embarquez dans l'aéronef et descendez au bon moment pour rafler les trésors des cités.
+tags: [famille, prise de risque, bluff]
+players: { min: 2, max: 6 }
+rounds:
+  label: Voyage
+  end_when: "max_total >= 50"
+player_inputs:
+  - key: treasure
+    label: Trésors gagnés pendant le voyage
+    type: int
+    min: 0
+    max: 60
+    steps: [1, 5]
+    help: Valeur des cartes Trésor récupérées (0 si l'aéronef s'est écrasé avec vous).
+score: treasure
+help: "Avant un nouveau voyage, dès qu'un joueur atteint 50 points, la partie s'arrête : le plus riche l'emporte."
+examples:
+  - name: Hugo franchit les 50 points
+    players: [Léa, Hugo, Inès]
+    rounds:
+      - players: { Léa: { treasure: 12 }, Hugo: { treasure: 25 }, Inès: { treasure: 0 } }
+      - players: { Léa: { treasure: 20 }, Hugo: { treasure: 18 }, Inès: { treasure: 30 } }
+      - players: { Léa: { treasure: 10 }, Hugo: { treasure: 8 }, Inès: { treasure: 4 } }
+    expect:
+      totals: { Léa: 42, Hugo: 51, Inès: 34 }
+      winners: [Hugo]
+      finished: true
