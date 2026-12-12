@@ -1,0 +1,24 @@
+slug: emblemes
+name: Emblèmes
+category: Cartes
+description: Placez vos cartes sur les lieux du royaume et raflez l'or ; trois manches pour mener votre famille au pouvoir.
+tags: [cartes, bluff, majorité]
+players: { min: 3, max: 5 }
+rounds:
+  label: Manche
+  max: 3
+player_inputs:
+  - { key: gold, label: Pièces d'or gagnées, type: int, min: 0, max: 60, steps: [1, 5] }
+score: gold
+help: "En cas d'égalité, le joueur qui a le pion Premier joueur l'emporte, sinon le plus proche de lui dans le sens horaire."
+examples:
+  - name: Trois manches
+    players: [Léa, Hugo, Inès]
+    rounds:
+      - players: { Léa: { gold: 6 }, Hugo: { gold: 4 }, Inès: { gold: 3 } }
+      - players: { Léa: { gold: 2 }, Hugo: { gold: 7 }, Inès: { gold: 5 } }
+      - players: { Léa: { gold: 5 }, Hugo: { gold: 3 }, Inès: { gold: 4 } }
+    expect:
+      totals: { Léa: 13, Hugo: 14, Inès: 12 }
+      winners: [Hugo]
+      finished: true
