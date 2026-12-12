@@ -21,6 +21,10 @@
       "package-name": "score-it",
       "extra-files": [
         { "type": "toml", "path": "Cargo.toml", "jsonpath": "$.workspace.package.version" },
+        { "type": "toml", "path": "Cargo.lock", "jsonpath": "$.package[?(@.name=='app')].version" },
+        { "type": "toml", "path": "Cargo.lock", "jsonpath": "$.package[?(@.name=='frontend')].version" },
+        { "type": "toml", "path": "Cargo.lock", "jsonpath": "$.package[?(@.name=='score-core')].version" },
+        { "type": "toml", "path": "Cargo.lock", "jsonpath": "$.package[?(@.name=='score-it')].version" },
         { "type": "yaml", "path": "charts/score-it/Chart.yaml", "jsonpath": "$.version" },
         { "type": "yaml", "path": "charts/score-it/Chart.yaml", "jsonpath": "$.appVersion" }
       ]
