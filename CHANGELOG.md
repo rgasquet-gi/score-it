@@ -1,5 +1,34 @@
 # Changelog
 
+## [0.1.2](https://github.com/rgasquet-gi/score-it/compare/v0.1.1...v0.1.2) (2026-12-12)
+
+
+### Jeux
+
+* add Belote ([4a4fe30](https://github.com/rgasquet-gi/score-it/commit/4a4fe30f98e79ab4d4a5c73b7bbb3dd9c7bcd781))
+* add Celestia ([791eaf7](https://github.com/rgasquet-gi/score-it/commit/791eaf70b9b02bf34bcd2299762e8c9f45762d16))
+* add Cerbère ([cb891e0](https://github.com/rgasquet-gi/score-it/commit/cb891e097b0417393d425bf1a9e3c7dc494095db))
+* add Emblèmes ([cdd9a8c](https://github.com/rgasquet-gi/score-it/commit/cdd9a8c3806eb55c856c3fc7f9b21e46a1575505))
+* add Flip 7 ([efe2b55](https://github.com/rgasquet-gi/score-it/commit/efe2b551829547c9108ab45d132fbed993a7e0d5))
+* add Kronologic ([8b8116e](https://github.com/rgasquet-gi/score-it/commit/8b8116e91ac068af0bb0275a0452dbdce0057e5f))
+* add Le Roi des Nains ([b6aef89](https://github.com/rgasquet-gi/score-it/commit/b6aef89f49fab4dd9ebffb36357d19bf548705ac))
+* add Occupation ([7fadc83](https://github.com/rgasquet-gi/score-it/commit/7fadc834f36042f52e4e04abfda2c38ed84b6295))
+* add Odin ([d3fc6f9](https://github.com/rgasquet-gi/score-it/commit/d3fc6f9df46ecfff095be4d9c6819183a6b119fb))
+* add Petite Mer ([4dc92a3](https://github.com/rgasquet-gi/score-it/commit/4dc92a302020c4637c7f1e7b06156a0b653cd1c1))
+* add Présages ([8c8d204](https://github.com/rgasquet-gi/score-it/commit/8c8d20456e13a530cef44dddd327fabd03b4c247))
+* add Traîtres à bord ! ([89715f3](https://github.com/rgasquet-gi/score-it/commit/89715f3280a93df0bb707c4778c5977ffd7bc0bd))
+* add Usual Crapules ([99a0ee8](https://github.com/rgasquet-gi/score-it/commit/99a0ee83226e41f86211f9ac366f5c2b654f2042))
+
+
+### Corrections
+
+* **release:** keep Cargo.lock in step with the version ([e93e41b](https://github.com/rgasquet-gi/score-it/commit/e93e41b8c62ede0a807ab46fe59936a2948d4a15))
+
+
+### Documentation
+
+* list the 38 games ([448a14c](https://github.com/rgasquet-gi/score-it/commit/448a14c6366a40a3bad167e32d2a2740b48299aa))
+
 ## [0.1.1](https://github.com/rgasquet-gi/score-it/compare/v0.1.0...v0.1.1) (2026-12-12)
 
 
