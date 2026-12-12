@@ -1,0 +1,24 @@
+slug: kronologic
+name: Kronologic
+category: Enquête
+description: Reconstituez les déplacements des suspects dans le temps ; le premier à résoudre l'enquête l'emporte.
+tags: [déduction, enquête, logique]
+players: { min: 2, max: 4 }
+rounds:
+  label: Enquête
+round_inputs:
+  - { key: scenario, label: Scénario et enquête (ex. 12 pour 1-2), type: int, min: 0, max: 99, optional: true }
+  - { key: solver, label: "Qui a résolu l'enquête le premier ?", type: player, optional: true }
+score: "if(is_solver, 1, 0)"
+help: Une manche par enquête ; terminez la partie quand vous voulez. Vaut pour toutes les boîtes (Paris 1920, Cuzco 1450, Babylon 2500).
+examples:
+  - name: Trois enquêtes, Inès en résout deux
+    players: [Léa, Hugo, Inès]
+    rounds:
+      - round: { solver: Inès }
+      - round: { solver: Léa }
+      - round: { solver: Inès }
+    expect:
+      totals: { Léa: 1, Hugo: 0, Inès: 2 }
+      winners: [Inès]
+      finished: false
