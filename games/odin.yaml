@@ -1,0 +1,37 @@
+slug: odin
+name: Odin
+category: Cartes
+description: Videz votre main le premier ; chaque carte restante compte un point de pénalité.
+tags: [cartes, défausse, rapide, famille]
+players: { min: 2, max: 6 }
+winner: lowest
+rounds:
+  label: Manche
+  end_when: "max_total >= 15"
+player_inputs:
+  - key: cards
+    label: Cartes restant en main
+    type: int
+    min: 0
+    max: 20
+    help: Un point par carte.
+score: cards
+help: "Partie en 15 points (règle de première partie) : dès qu'un joueur atteint 15, le plus petit total gagne ; les égalités partagent la victoire."
+examples:
+  - name: Tom atteint 15, Léa gagne avec le moins de points
+    players: [Léa, Hugo, Tom]
+    rounds:
+      - players: { Léa: { cards: 0 }, Hugo: { cards: 4 }, Tom: { cards: 7 } }
+      - players: { Léa: { cards: 3 }, Hugo: { cards: 0 }, Tom: { cards: 5 } }
+      - players: { Léa: { cards: 2 }, Hugo: { cards: 6 }, Tom: { cards: 3 } }
+    expect:
+      totals: { Léa: 5, Hugo: 10, Tom: 15 }
+      winners: [Léa]
+      finished: true
+  - name: Égalité au plus petit total
+    players: [Léa, Hugo, Tom]
+    rounds:
+      - players: { Léa: { cards: 4 }, Hugo: { cards: 4 }, Tom: { cards: 16 } }
+    expect:
+      winners: [Léa, Hugo]
+      finished: true
