@@ -16,10 +16,29 @@ jobs:
   release-please:
     runs-on: ubuntu-latest
     steps:
-      - uses: googleapis/release-please-action@v4
+      - id: release
+        uses: googleapis/release-please-action@v4
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
           # A personal token (secret RELEASE_PLEASE_TOKEN) lets the release
           # pull request run CI; GITHUB_TOKEN events do not start workflows.
           token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
+
+      # Release Please bumps Cargo.toml but cannot update Cargo.lock, whose
+      # workspace packages would keep the old version. Refresh them on the
+      # release branch (cargo update -w touches workspace members only).
+      - if: steps.release.outputs.pr
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ fromJSON(steps.release.outputs.pr).headBranchName }}
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
+      - if: steps.release.outputs.pr
+        run: |
+          cargo update --workspace
+          if ! git diff --quiet Cargo.lock; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "chore: update Cargo.lock" Cargo.lock
+            git push
+          fi
