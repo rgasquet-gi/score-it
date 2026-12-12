@@ -19,7 +19,6 @@
   "packages": {
     ".": {
       "package-name": "score-it",
-      "release-as": "0.1.0",
       "extra-files": [
         { "type": "toml", "path": "Cargo.toml", "jsonpath": "$.workspace.package.version" },
         { "type": "yaml", "path": "charts/score-it/Chart.yaml", "jsonpath": "$.version" },
