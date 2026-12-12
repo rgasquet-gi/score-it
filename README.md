@@ -16,7 +16,7 @@
 ---
 
 - **Pensé pour le pouce** : boutons ±1/±5, pavé numérique, totaux en direct.
-- **25 jeux** avec leurs vraies règles de comptage : Tarot (contrats, bouts,
+- **38 jeux** avec leurs vraies règles de comptage : Tarot (contrats, bouts,
   appel à 5), Skull King (annonces), Skyjo (finisseur doublé), 7 Wonders
   (science calculée), jeux en équipes et coopératifs…
 - **Un jeu = un fichier YAML** : champs à saisir, formules, fin de partie et
