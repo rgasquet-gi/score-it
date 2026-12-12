@@ -2,8 +2,8 @@ apiVersion: v2
 name: score-it
 description: Score It — mobile-first board game score keeper
 type: application
-version: 0.1.1
-appVersion: 0.1.1
+version: 0.1.2
+appVersion: 0.1.2
 kubeVersion: '>=1.25.0-0'
 home: https://rgasquet-gi.github.io/score-it/
 sources:
