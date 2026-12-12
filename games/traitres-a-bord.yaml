@@ -1,0 +1,27 @@
+slug: traitres-a-bord
+name: Traîtres à bord !
+category: Rôles cachés
+description: Les pirates remplissent le coffre, les mutins sabotent la collecte en secret.
+tags: [rôles cachés, ambiance, bluff, équipes]
+players: { min: 3, max: 8 }
+mode: teams
+teams:
+  count: 2
+  names: [Pirates, Mutins]
+rounds:
+  label: Partie
+  max: 1
+round_inputs:
+  - { key: winning_team, label: Camp vainqueur, type: team }
+score: "if(is_winning_team, 1, 0)"
+help: "Pirates : coffre rempli ou tous les mutins à l'eau. Mutins : pioche vide, coffre insuffisant ou plus en infériorité numérique."
+examples:
+  - name: Les mutins l'emportent
+    players: [Léa, Hugo, Inès, Tom, Camille]
+    teams: [1, 1, 1, 2, 2]
+    rounds:
+      - round: { winning_team: 2 }
+    expect:
+      totals: { Léa: 0, Tom: 1, Camille: 1 }
+      winners: [Tom, Camille]
+      finished: true
