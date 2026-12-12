@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/rgasquet-gi/score-it/compare/v0.1.0...v0.1.1) (2026-12-12)
+
+
+### Corrections
+
+* **container:** build wasm-bindgen from source on arm64 ([d2791fa](https://github.com/rgasquet-gi/score-it/commit/d2791fa5d7f2a8fcc503ccf6ac35875387ca62a6))
+
 ## 0.1.0 (2026-12-12)
 
 
