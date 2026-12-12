@@ -1,0 +1,26 @@
+slug: petite-mer
+name: Petite Mer
+category: Coopératif
+description: Gardes-côtes du golfe du Morbihan, inspectez ensemble un maximum de phares et de balises.
+tags: [coopératif, tuiles, famille, solo]
+players: { min: 1, max: 4 }
+mode: cooperative
+rounds:
+  label: Partie
+  max: 1
+round_inputs:
+  - { key: lighthouses, label: Phares inspectés, type: int, min: 0, max: 20, help: 3 points chacun. }
+  - { key: buoys, label: Balises inspectées, type: int, min: 0, max: 30, help: 2 points chacune. }
+  - { key: tiles, label: Autres tuiles inspectées, type: int, min: 0, max: 80, steps: [1, 5], help: 1 point chacune. }
+score: "lighthouses * 3 + buoys * 2 + tiles"
+outcome: "true"
+help: Une tuile est inspectée quand ses quatre bords touchent d'autres tuiles (pas les diagonales). Le score commun sert de record à battre.
+examples:
+  - name: L'exemple de la règle (11 points)
+    players: [Léa, Hugo]
+    rounds:
+      - round: { lighthouses: 2, buoys: 1, tiles: 3 }
+    expect:
+      totals: { Léa: 11, Hugo: 11 }
+      outcome: true
+      finished: true
