@@ -1,0 +1,25 @@
+slug: cerbere
+name: Cerbère
+category: Semi-coopératif
+description: Fuyez les Enfers ensemble… mais les places dans la barque sont comptées, et les dévorés rejoignent Cerbère.
+tags: [semi-coopératif, course, trahison]
+players: { min: 3, max: 7 }
+rounds:
+  label: Partie
+  max: 1
+player_inputs:
+  - key: won
+    label: A gagné
+    type: bool
+    help: Embarqué dans la barque, ou dans le camp de Cerbère quand celui-ci l'emporte.
+score: "if(won, 1, 0)"
+win_if: "total > 0"
+help: "Les aventuriers embarqués gagnent ; si personne ne s'échappe, ce sont les joueurs du camp de Cerbère."
+examples:
+  - name: Deux aventuriers s'échappent
+    players: [Léa, Hugo, Inès, Tom]
+    rounds:
+      - players: { Léa: { won: true }, Hugo: { won: false }, Inès: { won: true }, Tom: { won: false } }
+    expect:
+      winners: [Léa, Inès]
+      finished: true
