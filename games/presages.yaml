@@ -1,0 +1,38 @@
+slug: presages
+name: Présages
+category: Cartes
+description: En équipe, soyez les premiers à n'avoir plus qu'une carte en main ; deux manches pour gagner.
+tags: [cartes, équipes, plis]
+players: { min: 4, max: 6 }
+mode: teams
+teams:
+  count: 3
+  names: [Équipe A, Équipe B, Équipe C]
+rounds:
+  label: Manche
+  end_when: "max_total >= 2"
+round_inputs:
+  - { key: winning_team, label: Équipe qui remporte la manche, type: team }
+score: "if(is_winning_team, 1, 0)"
+help: "À 4 joueurs, deux équipes de 2 ; à 5, une équipe de 2 contre une de 3 ; à 6, trois équipes de 2 (l'équipe C ne sert qu'à 6)."
+examples:
+  - name: À 4, l'équipe B gagne deux manches
+    players: [Léa, Hugo, Inès, Tom]
+    teams: [1, 2, 1, 2]
+    rounds:
+      - round: { winning_team: 2 }
+      - round: { winning_team: 1 }
+      - round: { winning_team: 2 }
+    expect:
+      totals: { Léa: 1, Hugo: 2, Inès: 1, Tom: 2 }
+      winners: [Hugo, Tom]
+      finished: true
+  - name: À 6, trois équipes
+    players: [Léa, Hugo, Inès, Tom, Camille, Noé]
+    teams: [1, 2, 3, 1, 2, 3]
+    rounds:
+      - round: { winning_team: 3 }
+      - round: { winning_team: 3 }
+    expect:
+      winners: [Inès, Noé]
+      finished: true
