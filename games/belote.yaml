@@ -1,0 +1,62 @@
+slug: belote
+name: Belote
+category: Cartes
+description: La belote classique à quatre, deux équipes, partie en 1 000 points.
+tags: [cartes, plis, équipes, classique]
+rules_url: https://fr.wikipedia.org/wiki/Belote
+players: { min: 4, max: 4 }
+mode: teams
+teams:
+  count: 2
+  names: [Nous, Eux]
+rounds:
+  label: Donne
+  end_when: "max_total >= 1000"
+round_inputs:
+  - { key: taker, label: Équipe qui a pris, type: team }
+  - key: points
+    label: Points des preneurs
+    type: int
+    min: 0
+    max: 162
+    steps: [1, 10]
+    help: Cartes et dix de der, sur 162 (sans la belote).
+  - { key: capot, label: Capot des preneurs (tous les plis), type: bool }
+  - { key: belote, label: Belote-rebelote annoncée par, type: team, optional: true }
+vars:
+  belote_att: "if(count_of(is_taker and is_belote) > 0, 20, 0)"
+  belote_def: "if(has_belote, 20, 0) - belote_att"
+  att_total: "if(capot, 252, points) + belote_att"
+  def_total: "if(capot, 0, 162 - points) + belote_def"
+  made: "att_total > def_total"
+score: "if(is_taker, if(made, att_total, belote_att), if(made, def_total, 162 + belote_def))"
+help: "Les preneurs doivent faire plus de points que la défense, belote comprise ; sinon ils sont « dedans » : la défense marque 162. La belote reste toujours à l'équipe qui l'a annoncée. Capot : 252."
+examples:
+  - name: Contrat réussi, belote en défense
+    players: [Léa, Hugo, Inès, Tom]
+    teams: [1, 2, 1, 2]
+    rounds:
+      - round: { taker: 1, points: 92, belote: 2 }
+    expect:
+      totals: { Léa: 92, Hugo: 90, Inès: 92, Tom: 90 }
+  - name: Preneurs dedans, mais ils gardent leur belote
+    players: [Léa, Hugo, Inès, Tom]
+    teams: [1, 2, 1, 2]
+    rounds:
+      - round: { taker: 1, points: 70, belote: 1 }
+    expect:
+      totals: { Léa: 20, Hugo: 162, Inès: 20, Tom: 162 }
+  - name: La belote fait passer le contrat
+    players: [Léa, Hugo, Inès, Tom]
+    teams: [1, 2, 1, 2]
+    rounds:
+      - round: { taker: 2, points: 76, belote: 2 }
+    expect:
+      totals: { Léa: 86, Hugo: 96, Inès: 86, Tom: 96 }
+  - name: Capot
+    players: [Léa, Hugo, Inès, Tom]
+    teams: [1, 2, 1, 2]
+    rounds:
+      - round: { taker: 2, points: 162, capot: true }
+    expect:
+      totals: { Léa: 0, Hugo: 252, Inès: 0, Tom: 252 }
