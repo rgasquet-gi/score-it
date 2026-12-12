@@ -13,6 +13,16 @@ RUN rustup target add wasm32-unknown-unknown \
  && cargo binstall -y --locked "cargo-leptos@${CARGO_LEPTOS_VERSION}"
 
 WORKDIR /src
+# cargo-leptos downloads a prebuilt wasm-bindgen, but the aarch64 one needs
+# glibc 2.38 (Debian 12 has 2.36). On arm64, build the exact version from
+# Cargo.lock instead; cargo-leptos uses a wasm-bindgen found on PATH.
+ARG TARGETARCH
+COPY Cargo.lock ./
+RUN if [ "${TARGETARCH:-$(dpkg --print-architecture)}" = arm64 ]; then \
+      v=$(sed -n '/^name = "wasm-bindgen"$/{n;s/^version = "\(.*\)"$/\1/p;}' Cargo.lock) \
+      && test -n "$v" \
+      && cargo install --locked wasm-bindgen-cli --version "$v"; \
+    fi
 COPY . .
 RUN cargo leptos build --release \
  && mkdir -p /out \
