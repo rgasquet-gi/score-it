@@ -1,0 +1,27 @@
+slug: usual-crapules
+name: Usual Crapules
+category: Ambiance
+description: Procès entre braqueurs — la peine de prison la plus courte file avec le magot.
+tags: [ambiance, bluff, cartes]
+players: { min: 3, max: 5 }
+winner: lowest
+rounds:
+  label: Verdict
+  max: 1
+player_inputs:
+  - key: years
+    label: Années de prison
+    type: int
+    min: 0
+    max: 200
+    steps: [1, 5]
+    help: Total des preuves encaissées et des jurés, après avocats et objections.
+score: years
+examples:
+  - name: La plus petite peine gagne
+    players: [Léa, Hugo, Inès, Tom]
+    rounds:
+      - players: { Léa: { years: 14 }, Hugo: { years: 9 }, Inès: { years: 21 }, Tom: { years: 12 } }
+    expect:
+      winners: [Hugo]
+      finished: true
