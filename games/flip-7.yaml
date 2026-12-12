@@ -1,0 +1,35 @@
+slug: flip-7
+name: Flip 7
+category: Cartes
+description: Stop ou encore ? Retournez des cartes sans doublon ; le premier à 200 points gagne.
+tags: [cartes, prise de risque, ambiance, rapide]
+players: { min: 3, max: 18 }
+rounds:
+  label: Manche
+  end_when: "max_total >= 200"
+player_inputs:
+  - { key: busted, label: A sauté (doublon), type: bool }
+  - { key: numbers, label: Somme des cartes Numéro, type: int, min: 0, max: 78, steps: [1, 5] }
+  - { key: doubled, label: Carte ×2, type: bool }
+  - { key: bonus, label: Cartes bonus (+2 à +10), type: int, min: 0, max: 30, steps: [2] }
+  - { key: flip7, label: Flip 7 (7 numéros différents), type: bool, help: +15 points. }
+score: "if(busted, 0, numbers * if(doubled, 2, 1) + bonus + if(flip7, 15, 0))"
+help: "Le ×2 ne double que les cartes Numéro, pas les bonus ni le Flip 7. Qui saute marque 0."
+examples:
+  - name: Doublement, bonus et Flip 7
+    players: [Léa, Hugo, Inès]
+    rounds:
+      - players:
+          Léa: { numbers: 19, doubled: true, bonus: 10 }
+          Hugo: { busted: true, numbers: 30 }
+          Inès: { numbers: 33, flip7: true }
+    expect:
+      totals: { Léa: 48, Hugo: 0, Inès: 48 }
+  - name: Fin à 200 points
+    players: [Léa, Hugo, Inès]
+    rounds:
+      - players: { Léa: { numbers: 70, doubled: true, bonus: 10 }, Hugo: { numbers: 40 }, Inès: { numbers: 20 } }
+      - players: { Léa: { numbers: 25 }, Hugo: { numbers: 30 }, Inès: { busted: true } }
+    expect:
+      totals: { Léa: 175, Hugo: 70, Inès: 20 }
+      finished: false
