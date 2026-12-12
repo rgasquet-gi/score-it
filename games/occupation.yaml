@@ -1,0 +1,40 @@
+slug: occupation
+name: Occupation
+category: Rôles cachés
+description: Résistance contre Occupants, avec un collaborateur caché dans les rangs résistants.
+tags: [rôles cachés, équipes, trahison]
+players: { min: 4, max: 7 }
+rounds:
+  label: Partie
+  max: 1
+player_inputs:
+  - key: role
+    label: Camp
+    type: choice
+    options:
+      - { value: 1, label: Résistance }
+      - { value: 2, label: Occupants }
+      - { value: 3, label: Collaborateur }
+  - key: won
+    label: A gagné
+    type: bool
+    help: Selon la fin obtenue (Libération, Annexion, Purge…).
+score: "if(won, 1, 0)"
+win_if: "total > 0"
+checks:
+  - rule: "count_of(role == 3) <= 1"
+    message: Il y a au plus un collaborateur.
+help: "La partie s'arrête quand un camp a réussi 2 missions. La fin (et le sort du collaborateur, du joueur exclu lors d'une Purge) décide qui gagne."
+examples:
+  - name: Libération sans le collaborateur
+    players: [Léa, Hugo, Inès, Tom, Camille]
+    rounds:
+      - players:
+          Léa: { role: 1, won: true }
+          Hugo: { role: 1, won: true }
+          Inès: { role: 3, won: false }
+          Tom: { role: 2, won: false }
+          Camille: { role: 2, won: false }
+    expect:
+      winners: [Léa, Hugo]
+      finished: true
