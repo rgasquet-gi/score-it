@@ -1,0 +1,33 @@
+slug: le-roi-des-nains
+name: Le Roi des Nains
+category: Cartes
+description: Jeu de plis en 7 donnes, chacune avec sa Quête qui change la façon de marquer.
+tags: [cartes, plis]
+players: { min: 3, max: 5 }
+rounds:
+  label: Donne
+  max: 7
+player_inputs:
+  - key: points
+    label: Points de la donne
+    type: int
+    min: -100
+    max: 100
+    steps: [1, 5]
+    help: Selon la tuile Quête de la donne ; peut être négatif.
+score: points
+examples:
+  - name: Sept donnes, des points négatifs
+    players: [Léa, Hugo, Inès]
+    rounds:
+      - players: { Léa: { points: 4 }, Hugo: { points: -2 }, Inès: { points: 1 } }
+      - players: { Léa: { points: 0 }, Hugo: { points: 6 }, Inès: { points: 3 } }
+      - players: { Léa: { points: -3 }, Hugo: { points: 2 }, Inès: { points: 2 } }
+      - players: { Léa: { points: 5 }, Hugo: { points: 0 }, Inès: { points: -1 } }
+      - players: { Léa: { points: 2 }, Hugo: { points: 1 }, Inès: { points: 4 } }
+      - players: { Léa: { points: 1 }, Hugo: { points: -4 }, Inès: { points: 2 } }
+      - players: { Léa: { points: 3 }, Hugo: { points: 2 }, Inès: { points: 0 } }
+    expect:
+      totals: { Léa: 12, Hugo: 5, Inès: 11 }
+      winners: [Léa]
+      finished: true
